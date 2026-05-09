@@ -1,0 +1,109 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block header_title %}System Overview{% endblock %}
+
+{% block content %}
+<!-- STATS GRID -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10">
+    <!-- Total Students -->
+    <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-6 group hover:border-blue-200 transition-colors">
+        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-3xl group-hover:bg-blue-600 group-hover:text-white transition-all">
+            <i class="ri-team-line"></i>
+        </div>
+        <div>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Total Students</p>
+            <h3 class="text-3xl font-black text-slate-900">{{ stats.total_students }}</h3>
+        </div>
+    </div>
+
+    <!-- Support Tickets -->
+    <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-6 group hover:border-orange-200 transition-colors">
+        <div class="w-16 h-16 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center text-3xl group-hover:bg-orange-600 group-hover:text-white transition-all">
+            <i class="ri-mail-unread-line"></i>
+        </div>
+        <div>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Support Tickets</p>
+            <h3 class="text-3xl font-black text-slate-900">{{ stats.total_tickets }}</h3>
+        </div>
+    </div>
+
+    <!-- Unverified Users -->
+    <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-6 group hover:border-emerald-200 transition-colors">
+        <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-3xl group-hover:bg-emerald-600 group-hover:text-white transition-all">
+            <i class="ri-user-follow-line"></i>
+        </div>
+        <div>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Unverified Users</p>
+            <h3 class="text-3xl font-black text-slate-900">{{ stats.unverified_users }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-10">
+    <!-- QUICK STUDENT VIEW -->
+    <div class="xl:col-span-2 bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
+        <div class="p-8 border-b border-slate-50 flex justify-between items-center">
+            <h3 class="text-xl font-black text-slate-800">Latest Registrations</h3>
+            <a href="{{ url_for('views.manage_students') }}" class="text-blue-600 text-sm font-bold hover:underline flex items-center gap-1">
+                View All <i class="ri-arrow-right-s-line"></i>
+            </a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 text-[10px] uppercase text-slate-400 font-extrabold">
+                    <tr>
+                        <th class="px-8 py-5">Student</th>
+                        <th class="px-8 py-5">ID Number</th>
+                        <th class="px-8 py-5">Verification</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50 text-sm">
+                    {% for student in students[:5] %}
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-8 py-6">
+                            <div class="font-bold text-slate-800">{{ student.full_name }}</div>
+                            <div class="text-xs text-slate-400">{{ student.user.email }}</div>
+                        </td>
+                        <td class="px-8 py-6 font-medium text-slate-600">{{ student.student_number }}</td>
+                        <td class="px-8 py-6">
+                            {% if student.user.is_verified %}
+                            <span class="text-emerald-500 font-bold text-[10px] uppercase flex items-center gap-1">
+                                <i class="ri-checkbox-circle-fill"></i> Verified
+                            </span>
+                            {% else %}
+                            <span class="text-orange-400 font-bold text-[10px] uppercase flex items-center gap-1">
+                                <i class="ri-error-warning-fill"></i> Pending
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- RECENT TICKETS -->
+    <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
+        <div class="p-8 border-b border-slate-50">
+            <h3 class="text-xl font-black text-slate-800">Recent Messages</h3>
+        </div>
+        <div class="divide-y divide-slate-50">
+            {% for ticket in tickets[:5] %}
+            <div class="p-6 hover:bg-slate-50 transition-colors">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-[10px] font-bold px-2 py-1 bg-slate-100 rounded text-slate-500 uppercase">{{ ticket.category }}</span>
+                    <span class="text-[10px] text-slate-300">{{ ticket.date_submitted.strftime('%b %d') }}</span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-700">{{ ticket.staff_name }}</h4>
+                <p class="text-xs text-slate-400 line-clamp-1 mt-1">{{ ticket.message }}</p>
+            </div>
+            {% endfor %}
+            <a href="{{ url_for('views.support_inbox') }}" class="block p-4 text-center text-xs font-bold text-blue-600 hover:bg-slate-50">
+                Go to Support Inbox
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

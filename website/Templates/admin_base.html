@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Control{% endblock %} | MCA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-72 bg-slate-900 text-white hidden lg:flex flex-col sticky top-0 h-screen shadow-2xl shrink-0">
+        <div class="p-8 border-b border-slate-800">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-900/50">
+                    <i class="ri-shield-user-fill text-xl text-white"></i>
+                </div>
+                <h1 class="text-xl font-black tracking-tight text-white">MCA ADMIN</h1>
+            </div>
+            <p class="text-[10px] text-slate-500 uppercase tracking-[0.2em] font-bold">System Management</p>
+        </div>
+
+        <nav class="flex-1 p-6 space-y-3">
+            <a href="{{ url_for('views.admin_dashboard') }}" 
+               class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.admin_dashboard' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
+                <i class="ri-dashboard-line text-xl"></i>
+                <span>Dashboard</span>
+            </a>
+            
+            <a href="{{ url_for('views.manage_students') }}" 
+               class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.manage_students' or request.endpoint == 'views.edit_student' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
+                <i class="ri-group-line text-xl"></i>
+                <span>Manage Students</span>
+            </a>
+
+            <a href="{{ url_for('views.support_inbox') }}" 
+               class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.support_inbox' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
+                <i class="ri-mail-line text-xl"></i>
+                <span>Support Inbox</span>
+            </a>
+
+            <div class="pt-6 mt-6 border-t border-slate-800">
+                <p class="text-[10px] text-slate-500 uppercase font-bold px-4 mb-4">System</p>
+                
+                <a href="{{ url_for('auth.logout') }}" class="flex items-center gap-4 p-4 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all">
+                    <i class="ri-logout-box-r-line text-xl"></i>
+                    <span>Sign Out</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="p-6 bg-slate-950 text-center">
+            <p class="text-[10px] text-slate-500">Logged in as <b>{{ current_user.username }}</b></p>
+        </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- TOP HEADER -->
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-10 shrink-0 z-10">
+            <div class="flex items-center gap-4">
+                <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">{% block header_title %}Control Overview{% endblock %}</h2>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-600 font-black">
+                    {{ current_user.username[0] | upper }}
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="flex-1 overflow-y-auto p-10 no-scrollbar">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="mb-6 p-4 rounded-xl text-sm font-bold border {% if category == 'success' %} bg-emerald-50 text-emerald-700 border-emerald-200 {% else %} bg-red-50 text-red-700 border-red-200 {% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+</body>
+</html>

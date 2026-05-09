@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCA | Student Portal</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3a8a',
+                        secondary: '#fbbf24',
+                        accent: '#15803d',
+                        dark: '#0f172a',
+                        'dark-surface': '#1e293b'
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+    <style>
+        .sidebar-gradient {
+            background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+        }
+
+        .dark .sidebar-gradient {
+            background: #0f172a;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 dark:bg-dark dark:text-slate-200 antialiased transition-colors duration-300">
+
+    <!-- Mobile Header -->
+    <header
+        class="md:hidden bg-primary dark:bg-slate-900 text-white p-4 flex justify-between items-center sticky top-0 z-40 shadow-md">
+        <div class="flex items-center space-x-3">
+            <span class="font-bold text-lg">MCA Portal</span>
+        </div>
+        <button id="mobile-menu-btn" class="text-secondary p-1 rounded-md hover:bg-white/10">
+            <i class="ri-menu-line text-2xl"></i>
+        </button>
+    </header>
+
+    <div class="flex min-h-screen relative">
+        <!-- Sidebar Backdrop -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden backdrop-blur-sm"
+            onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="fixed inset-y-0 left-0 z-50 w-64 sidebar-gradient text-white transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out md:static md:h-screen flex flex-col shadow-2xl">
+
+            <!-- Logo Area -->
+            <div class="p-6 text-center border-b border-white/10">
+                <h1 class="text-xl font-black tracking-tighter uppercase">Maranatha <span
+                        class="text-secondary">Academy</span></h1>
+                <p class="text-[10px] text-blue-200 mt-1 uppercase tracking-widest">Attendance System v2.0</p>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 p-4 space-y-2 mt-4 no-scrollbar overflow-y-auto">
+                <a href="{{ url_for('views.home') }}" class="nav-link">
+                    <i class="ri-dashboard-3-line text-xl"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <!-- Only show QR and History to Students -->
+                {% if session.get('role') == 'student' %}
+                <a href="/my_qr" class="nav-link">
+                    <i class="ri-qr-code-line text-xl"></i>
+                    <span>My Attendance QR</span>
+                </a>
+                <a href="/attendance_history" class="nav-link">
+                    <i class="ri-history-line text-xl"></i>
+                    <span>History</span>
+                </a>
+                {% endif %}
+
+                <a href="/support" class="nav-link">
+                    <i class="ri-customer-service-2-line text-xl"></i>
+                    <span>Support Ticket</span>
+                </a>
+
+                <div class="pt-4 border-t border-white/10">
+                    <button onclick="toggleTheme()" class="nav-link w-full text-left">
+                        <i class="ri-moon-clear-line dark:hidden text-xl"></i>
+                        <i class="ri-sun-line hidden dark:block text-xl"></i>
+                        <span>Toggle Theme</span>
+                    </button>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-link text-red-300 hover:text-red-100">
+                        <i class="ri-logout-box-line text-xl"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 bg-black/20 text-xs text-blue-200 text-center">
+                <div class="mb-1">
+                    Logged in: <span class="text-secondary font-bold">{{ session.get('username') }}</span>
+                </div>
+                <div class="opacity-50 uppercase font-bold">{{ session.get('role') }}</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-screen overflow-hidden">
+            <!-- Top Nav (Desktop Only) -->
+            <header
+                class="hidden md:flex bg-white dark:bg-slate-900 h-16 border-b dark:border-slate-800 items-center justify-between px-8">
+                <div class="text-sm font-medium text-slate-500">
+                    Maranatha Christian Academy Student Portal
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm font-bold text-primary dark:text-blue-400">Welcome, {{ session.get('username')
+                        }}!</span>
+                    <div
+                        class="w-8 h-8 rounded-full bg-secondary text-primary flex items-center justify-center font-black">
+                        {{ session.get('username')[0] | upper }}
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-dark p-4 md:p-8">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div
+                    class="mb-6 p-4 rounded-xl border {% if category == 'error' %}bg-red-50 border-red-200 text-red-700{% else %}bg-green-50 border-green-200 text-green-700{% endif %} flex items-center space-x-3">
+                    <i class="ri-information-line text-lg"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Theme and Sidebar Logic
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+
+        function toggleSidebar() {
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            if (isClosed) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleSidebar);
+    </script>
+</body>
+
+</html>

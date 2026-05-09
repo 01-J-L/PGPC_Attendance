@@ -1,0 +1,60 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Support Inbox{% endblock %}
+{% block header_title %}Messages & Inquiry Inbox{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    
+    {% for ticket in tickets %}
+    <div class="bg-white rounded-[2rem] p-10 border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative group">
+        
+        <!-- Delete Button (Top Right) -->
+        <a href="{{ url_for('views.delete_ticket', id=ticket.id) }}" 
+           onclick="return confirm('Archive/Delete this message?')"
+           class="absolute top-8 right-8 w-12 h-12 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 hover:text-white shadow-lg shadow-red-100">
+            <i class="ri-delete-bin-7-line text-xl"></i>
+        </a>
+
+        <!-- Header Info -->
+        <div class="flex items-center gap-6 mb-8">
+            <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl font-black">
+                {{ ticket.staff_name[0] | upper }}
+            </div>
+            <div>
+                <h3 class="text-xl font-black text-slate-800">{{ ticket.staff_name }}</h3>
+                <p class="text-blue-500 font-semibold text-sm">{{ ticket.email }}</p>
+            </div>
+            <div class="ml-auto text-right pr-14">
+                <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-widest">{{ ticket.date_submitted.strftime('%B %d, %Y') }}</span>
+                <span class="block text-[10px] text-slate-300">{{ ticket.date_submitted.strftime('%I:%M %p') }}</span>
+            </div>
+        </div>
+
+        <!-- Message Body -->
+        <div class="bg-slate-50/80 rounded-[1.5rem] p-8">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="px-4 py-1.5 bg-white border border-slate-200 text-slate-500 text-[10px] font-black rounded-full uppercase tracking-widest">
+                    Category: {{ ticket.category }}
+                </span>
+            </div>
+            <p class="text-slate-600 leading-relaxed text-sm whitespace-pre-wrap">
+                {{ ticket.message }}
+            </p>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- EMPTY STATE -->
+    {% if not tickets %}
+    <div class="text-center py-32 bg-white rounded-[3rem] border-4 border-dashed border-slate-100">
+        <div class="w-24 h-24 bg-slate-50 text-slate-200 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="ri-mail-star-line text-5xl"></i>
+        </div>
+        <h3 class="text-2xl font-black text-slate-300">Your inbox is clear!</h3>
+        <p class="text-slate-400 mt-2">New support requests from students and staff will appear here.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
