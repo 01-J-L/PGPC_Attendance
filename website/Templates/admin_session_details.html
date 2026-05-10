@@ -1,0 +1,116 @@
+{% extends "admin_base.html" %}
+
+{% block title %}{{ session.session_name }} — Attendance Logs{% endblock %}
+{% block header_title %}Attendance Details{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- NAVIGATION & HEADER -->
+    <div class="mb-8">
+        <a href="{{ url_for('views.attendance_setup') }}" class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-shop-grey hover:text-black mb-4 transition-colors">
+            <i class="ri-arrow-left-line"></i> Go Back
+        </a>
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+            <div>
+                <h2 class="text-xl lg:text-2xl font-serif font-bold text-black italic">{{ session.session_name }}</h2>
+                <p class="text-[10px] lg:text-xs text-shop-grey mt-1 uppercase tracking-widest">View students who checked in for this session</p>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-bold text-blue-600 uppercase tracking-widest bg-blue-50 px-4 py-2 rounded border border-blue-100">
+                <i class="ri-calendar-event-line"></i>
+                Session ID: #{{ session.id + 1000 }}
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI ANALYTICS GRID -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="card p-5">
+            <p class="text-[10px] font-bold text-shop-grey uppercase tracking-widest mb-1">Total Students</p>
+            <h3 class="text-xl font-serif text-black">{{ logs|length }} Present</h3>
+        </div>
+        <div class="card p-5">
+            <p class="text-[10px] font-bold text-shop-grey uppercase tracking-widest mb-1">Session Time</p>
+            <h3 class="text-lg font-serif text-black italic">
+                {{ session.start_time.strftime('%I:%M %p') }} — {{ session.end_time.strftime('%I:%M %p') }}
+            </h3>
+        </div>
+        <div class="card p-5 border-l-4 border-l-blue-600">
+            <p class="text-[10px] font-bold text-shop-grey uppercase tracking-widest mb-1">System Status</p>
+            <h3 class="text-xl font-serif text-blue-600">Monitoring</h3>
+        </div>
+        <div class="card p-5">
+            <p class="text-[10px] font-bold text-shop-grey uppercase tracking-widest mb-1">Update Status</p>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                <span class="text-lg font-serif text-emerald-600 italic">Live Feed</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ATTENDANCE REGISTRY TABLE -->
+    <div class="card overflow-hidden">
+        <div class="p-6 border-b border-shop-border bg-shop-cream flex justify-between items-center">
+            <h4 class="text-[10px] font-bold uppercase tracking-widest text-shop-grey">Attendance List</h4>
+            <button class="text-[9px] font-bold text-shop-grey uppercase tracking-tighter hover:text-black transition-colors">
+                Download List (CSV)
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[900px]">
+                <thead>
+                    <tr class="text-[11px] uppercase tracking-wider text-shop-grey border-b border-shop-border bg-white">
+                        <th class="px-8 py-4 font-semibold">Student Name</th>
+                        <th class="px-8 py-4 font-semibold">Student ID</th>
+                        <th class="px-8 py-4 font-semibold text-center">Time In</th>
+                        <th class="px-8 py-4 font-semibold text-center">Time Out</th>
+                        <th class="px-8 py-4 font-semibold text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm divide-y divide-shop-border bg-white">
+                    {% for record in logs %}
+                    <tr class="hover:bg-shop-cream transition-colors">
+                        <td class="px-8 py-6">
+                            <div class="font-bold text-black">{{ record.student.full_name }}</div>
+                            <div class="text-[10px] text-shop-grey uppercase tracking-tighter italic">Profile Verified</div>
+                        </td>
+                        <td class="px-8 py-6 text-shop-grey font-mono text-xs">
+                            {{ record.student.student_number }}
+                        </td>
+                        <td class="px-8 py-6 text-center">
+                            <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded">
+                                {{ record.time_in.strftime('%I:%M:%S %p') }}
+                            </span>
+                        </td>
+                        <td class="px-8 py-6 text-center">
+                            {% if record.time_out %}
+                            <span class="text-[11px] font-bold text-shop-grey bg-shop-bg px-3 py-1 rounded">
+                                {{ record.time_out.strftime('%I:%M:%S %p') }}
+                            </span>
+                            {% else %}
+                            <span class="text-[10px] font-bold text-amber-500 uppercase tracking-widest italic opacity-60">Still In</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-8 py-6 text-right">
+                            <span class="px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest 
+                                {{ 'bg-emerald-50 text-emerald-600 border border-emerald-100' if record.status == 'Present' else 'bg-amber-50 text-amber-600 border border-amber-100' }}">
+                                {{ record.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="px-8 py-24 text-center bg-white">
+                            <div class="max-w-xs mx-auto">
+                                <i class="ri-user-search-line text-3xl text-shop-border mb-4 block"></i>
+                                <p class="text-xs font-serif italic text-shop-grey mb-1">No one has checked in yet.</p>
+                                <p class="text-[9px] font-bold text-shop-grey uppercase tracking-widest">Waiting for students to clock in.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

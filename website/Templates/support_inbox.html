@@ -1,60 +1,124 @@
 {% extends "admin_base.html" %}
 
 {% block title %}Support Inbox{% endblock %}
-{% block header_title %}Messages & Inquiry Inbox{% endblock %}
+{% block header_title %}Communication Inbox{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto space-y-8">
-    
-    {% for ticket in tickets %}
-    <div class="bg-white rounded-[2rem] p-10 border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative group">
-        
-        <!-- Delete Button (Top Right) -->
-        <a href="{{ url_for('views.delete_ticket', id=ticket.id) }}" 
-           onclick="return confirm('Archive/Delete this message?')"
-           class="absolute top-8 right-8 w-12 h-12 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 hover:text-white shadow-lg shadow-red-100">
-            <i class="ri-delete-bin-7-line text-xl"></i>
-        </a>
+<div class="max-w-5xl mx-auto">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h2 class="text-xl lg:text-2xl font-serif font-bold text-black italic">Support Inbox</h2>
+        <p class="text-[10px] lg:text-xs text-shop-grey mt-1 uppercase tracking-widest">Manage messages and inquiries from students and staff</p>
+    </div>
 
-        <!-- Header Info -->
-        <div class="flex items-center gap-6 mb-8">
-            <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl font-black">
-                {{ ticket.staff_name[0] | upper }}
+    <!-- Messages List -->
+    <div class="space-y-6">
+        {% for ticket in tickets %}
+        <div class="card p-8 bg-white group relative transition-all hover:shadow-md">
+            
+            <!-- Header: Initial, Name, and Date -->
+            <div class="flex items-start justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold text-sm">
+                        {{ ticket.staff_name[0] | upper }}
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-black uppercase tracking-tight">{{ ticket.staff_name }}</h3>
+                        <p class="text-[10px] text-blue-600 font-bold uppercase tracking-tighter">{{ ticket.email }}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-[9px] font-bold text-shop-grey uppercase tracking-widest">{{ ticket.date_submitted.strftime('%B %d, %Y') }}</p>
+                    <p class="text-[9px] text-gray-300 uppercase">{{ ticket.date_submitted.strftime('%I:%M %p') }}</p>
+                </div>
             </div>
-            <div>
-                <h3 class="text-xl font-black text-slate-800">{{ ticket.staff_name }}</h3>
-                <p class="text-blue-500 font-semibold text-sm">{{ ticket.email }}</p>
-            </div>
-            <div class="ml-auto text-right pr-14">
-                <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-widest">{{ ticket.date_submitted.strftime('%B %d, %Y') }}</span>
-                <span class="block text-[10px] text-slate-300">{{ ticket.date_submitted.strftime('%I:%M %p') }}</span>
-            </div>
-        </div>
 
-        <!-- Message Body -->
-        <div class="bg-slate-50/80 rounded-[1.5rem] p-8">
-            <div class="flex items-center gap-2 mb-4">
-                <span class="px-4 py-1.5 bg-white border border-slate-200 text-slate-500 text-[10px] font-black rounded-full uppercase tracking-widest">
+            <!-- Category Badge -->
+            <div class="mb-4">
+                <span class="px-3 py-1 bg-shop-bg border border-shop-border text-shop-grey text-[9px] font-bold uppercase tracking-widest rounded">
                     Category: {{ ticket.category }}
                 </span>
             </div>
-            <p class="text-slate-600 leading-relaxed text-sm whitespace-pre-wrap">
-                {{ ticket.message }}
-            </p>
-        </div>
-    </div>
-    {% endfor %}
 
-    <!-- EMPTY STATE -->
-    {% if not tickets %}
-    <div class="text-center py-32 bg-white rounded-[3rem] border-4 border-dashed border-slate-100">
-        <div class="w-24 h-24 bg-slate-50 text-slate-200 rounded-full flex items-center justify-center mx-auto mb-6">
-            <i class="ri-mail-star-line text-5xl"></i>
-        </div>
-        <h3 class="text-2xl font-black text-slate-300">Your inbox is clear!</h3>
-        <p class="text-slate-400 mt-2">New support requests from students and staff will appear here.</p>
-    </div>
-    {% endif %}
+            <!-- Message Content -->
+            <div class="bg-shop-cream border border-shop-border p-6 rounded italic">
+                <p class="text-sm text-black leading-relaxed whitespace-pre-wrap font-serif">
+                    "{{ ticket.message }}"
+                </p>
+            </div>
 
+           <!-- Delete Action (Visible on Hover) -->
+            <button 
+                data-url="{{ url_for('views.delete_ticket', id=ticket.id) }}"
+                onclick="openDeleteModal(this.dataset.url)"
+                class="absolute bottom-6 right-8 text-[10px] font-bold uppercase tracking-widest text-red-400 hover:text-red-600 transition-all opacity-0 group-hover:opacity-100 flex items-center gap-1">
+
+                <i class="ri-delete-bin-line text-xs"></i>
+                Remove Message
+            </button>
+        </div>
+        {% else %}
+        <!-- EMPTY STATE -->
+        <div class="py-32 card text-center bg-shop-cream">
+            <div class="max-w-xs mx-auto">
+                <i class="ri-mail-open-line text-3xl text-shop-border mb-4 block"></i>
+                <p class="text-xs font-serif italic text-shop-grey mb-1">Your inbox is clear.</p>
+                <p class="text-[9px] font-bold text-shop-grey uppercase tracking-widest">No pending support requests found.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
 </div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div id="deleteModal" class="modal opacity-0 pointer-events-none fixed inset-0 flex items-center justify-center z-[300] transition-all duration-300">
+    <div class="modal-overlay absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+    <div class="modal-container bg-white w-full max-w-md mx-auto rounded-lg shadow-2xl z-50 overflow-hidden">
+        <div class="p-10 text-center">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="ri-delete-bin-7-line"></i>
+            </div>
+            <h2 class="text-xl font-serif font-bold text-black italic mb-2">Delete Message</h2>
+            <p class="text-xs text-shop-grey uppercase tracking-widest mb-8 leading-relaxed px-4">This action will permanently remove this inquiry from your inbox. Proceed?</p>
+            
+            <div class="flex gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 py-3 bg-shop-bg text-[10px] font-bold uppercase tracking-widest text-black hover:bg-shop-border transition-all">
+                    Cancel
+                </button>
+                <a id="confirmDeleteBtn" href="#" class="flex-1 py-3 bg-red-600 text-[10px] font-bold uppercase tracking-widest text-white hover:bg-red-700 transition-all text-center">
+                    Confirm Delete
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SCRIPTS -->
+<script>
+    function openDeleteModal(url) {
+        const modal = document.getElementById('deleteModal');
+        document.getElementById('confirmDeleteBtn').href = url;
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        document.body.classList.add('modal-active');
+    }
+
+    function closeDeleteModal() {
+        const modal = document.getElementById('deleteModal');
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        document.body.classList.remove('modal-active');
+    }
+</script>
+
+<style>
+    body.modal-active {
+        overflow: hidden;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #E3E3E3;
+        border-radius: 10px;
+    }
+</style>
 {% endblock %}

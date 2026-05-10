@@ -3,104 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Admin Control{% endblock %} | MCA</title>
+    <title>{% block title %}Admin Control{% endblock %} — MCA Systems</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 
+                        'brand-blue': '#2563eb',
+                        'brand-dark': '#0f172a', 
+                        'shop-bg': '#F6F6F7',
+                        'shop-cream': '#FAF9F6',
+                        'shop-border': '#E3E3E3',
+                        'shop-grey': '#616161',
+                        'ink': '#1A1C1A'
+                    },
+                    fontFamily: { serif: ['Playfair Display', 'serif'], sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
     <style>
-        .no-scrollbar::-webkit-scrollbar { display: none; }
+        body { background-color: #F6F6F7; color: #1A1C1A; font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #D2D2D2; border-radius: 10px; }
+        .sidebar-item-active { background-color: #EDEEEF; color: #1A1A1A; font-weight: 700; border-radius: 6px; }
+        
+        /* Popup Animation */
+        #logout-popup { 
+            transition: all 0.2s ease;
+            transform: translateY(10px);
+            opacity: 0;
+            visibility: hidden;
+        }
+        #logout-popup.active { 
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        [x-cloak] { display: none !important; }
+
+        .card { background: white; border: 1px solid #E3E3E3; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        
+        input, select, textarea { background: white !important; border: 1px solid #C9CCCB !important; border-radius: 6px !important; color: #1A1C1A !important; }
+       
+        
+        /* LOADER ANIMATION */
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin { animation: spin 0.8s linear infinite; }
+        .btn-loading { opacity: 0.5; pointer-events: none; transition: opacity 0.2s ease; }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen flex">
+<body class="h-screen flex overflow-hidden" x-data="{ mobileMenu: false }">
+
+    <!-- MINIMALIST SPINNING LOADER -->
+    <div id="globalLoader" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-black/5 pointer-events-auto">
+        <div class="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-sm flex items-center justify-center border border-gray-100">
+            <div class="w-6 h-6 border-2 border-blue-600/20 border-t-blue-600 rounded-full animate-spin"></div>
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    <div class="fixed top-4 right-4 z-[300] flex flex-col gap-3 pointer-events-none">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div 
+                    x-data="{ show: true }" 
+                    x-init="setTimeout(() => show = false, 5000)" 
+                    x-show="show" 
+                    x-transition:leave="transition ease-in duration-500"
+                    x-transition:leave-start="opacity-100 translate-y-0"
+                    x-transition:leave-end="opacity-0 translate-y-[-20px]"
+                    class="pointer-events-auto border px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3 
+                    {% if category == 'success' %} bg-green-50 border-green-400 text-green-700 {% else %} bg-red-50 border-red-400 text-red-700 {% endif %}">
+                    {% if category == 'success' %}
+                        <i class="ri-checkbox-circle-fill text-xl"></i>
+                    {% else %}
+                        <i class="ri-error-warning-fill text-xl"></i>
+                    {% endif %}
+                    <div>
+                        <strong class="font-bold">{% if category == 'success' %}Success!{% else %}Alert!{% endif %}</strong>
+                        <span class="block sm:inline">{{ message }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- MOBILE OVERLAY -->
+    <div x-show="mobileMenu" @click="mobileMenu = false" class="fixed inset-0 bg-black/50 z-[110] lg:hidden" x-cloak></div>
 
     <!-- SIDEBAR -->
-    <aside class="w-72 bg-slate-900 text-white hidden lg:flex flex-col sticky top-0 h-screen shadow-2xl shrink-0">
-        <div class="p-8 border-b border-slate-800">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-900/50">
-                    <i class="ri-shield-user-fill text-xl text-white"></i>
+    <aside 
+        :class="mobileMenu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+        class="fixed inset-y-0 left-0 w-64 bg-[#F1F1F1] border-r border-shop-border flex flex-col shrink-0 h-full z-[120] transition-transform duration-300 lg:static lg:w-60">
+        
+       <div class="p-6 flex items-center justify-between shrink-0">
+            <a href="{{ url_for('views.admin_dashboard') }}" onclick="startLoading()" class="flex items-center gap-2">
+                <div class="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <i class="ri-shield-user-fill text-white text-sm"></i>
                 </div>
-                <h1 class="text-xl font-black tracking-tight text-white">MCA ADMIN</h1>
-            </div>
-            <p class="text-[10px] text-slate-500 uppercase tracking-[0.2em] font-bold">System Management</p>
+                <h1 class="font-serif text-xl font-bold text-ink tracking-tight uppercase">MCA Admin</h1>
+            </a>
+
+            <!-- Mobile Close Button -->
+            <button @click="mobileMenu = false" class="lg:hidden text-shop-grey">
+                <i class="ri-close-line text-2xl"></i>
+            </button>
         </div>
+        
+        <nav class="flex-1 px-4 pb-4 space-y-4 overflow-y-auto custom-scrollbar">
+            <!-- Insights -->
+            <div>
+                <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Insights</p>
+                <a href="{{ url_for('views.admin_dashboard') }}" onclick="startLoading()"
+                   class="flex items-center gap-3 px-3 py-2 text-sm transition-all {{ 'sidebar-item-active' if request.endpoint == 'views.admin_dashboard' else 'text-shop-grey hover:bg-[#EDEEEF] rounded-md' }}">
+                    <i class="ri-dashboard-2-line text-lg"></i>
+                    Dashboard
+                </a>
+            </div>
 
-        <nav class="flex-1 p-6 space-y-3">
-            <!-- DASHBOARD -->
-            <a href="{{ url_for('views.admin_dashboard') }}" 
-               class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.admin_dashboard' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
-                <i class="ri-dashboard-line text-xl"></i>
-                <span>Dashboard</span>
-            </a>
-            
-            <!-- MANAGE STUDENTS -->
-            <a href="{{ url_for('views.manage_students') }}" 
-               class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.manage_students' or request.endpoint == 'views.edit_student' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
-                <i class="ri-group-line text-xl"></i>
-                <span>Manage Students</span>
-            </a>
+            <!-- Management -->
+            <div>
+                <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Management</p>
+                <div class="space-y-1">
+                    <a href="{{ url_for('views.manage_students') }}" onclick="startLoading()"
+                       class="flex items-center gap-3 px-3 py-2 text-sm transition-all {{ 'sidebar-item-active' if request.endpoint == 'views.manage_students' or request.endpoint == 'views.edit_student' else 'text-shop-grey hover:bg-[#EDEEEF] rounded-md' }}">
+                        <i class="ri-group-line text-lg"></i>
+                        Students
+                    </a>
+                    <a href="{{ url_for('views.attendance_setup') }}" onclick="startLoading()"
+                       class="flex items-center gap-3 px-3 py-2 text-sm transition-all {{ 'sidebar-item-active' if request.endpoint == 'views.attendance_setup' else 'text-shop-grey hover:bg-[#EDEEEF] rounded-md' }}">
+                        <i class="ri-calendar-check-line text-lg"></i>
+                        Attendance Setup
+                    </a>
+                </div>
+            </div>
 
-            <!-- ATTENDANCE SETUP (NEW BUTTON) -->
-            <a href="{{ url_for('views.attendance_setup') }}" 
-               class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.attendance_setup' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
-                <i class="ri-calendar-check-line text-xl"></i>
-                <span>Attendance Setup</span>
-            </a>
-
-            <!-- SUPPORT INBOX -->
-            <a href="{{ url_for('views.support_inbox') }}" 
-               class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.support_inbox' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
-                <i class="ri-mail-line text-xl"></i>
-                <span>Support Inbox</span>
-            </a>
-
-            <!-- SYSTEM LINKS -->
-            <div class="pt-6 mt-6 border-t border-slate-800">
-                <p class="text-[10px] text-slate-500 uppercase font-bold px-4 mb-4">System</p>
-                
-                <a href="{{ url_for('auth.logout') }}" class="flex items-center gap-4 p-4 text-red-400 hover:bg-red-500/10 rounded-2xl transition-all">
-                    <i class="ri-logout-box-r-line text-xl"></i>
-                    <span>Sign Out</span>
+            <!-- Communication -->
+            <div>
+                <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Communication</p>
+                <a href="{{ url_for('views.support_inbox') }}" onclick="startLoading()"
+                   class="flex items-center gap-3 px-3 py-2 text-sm transition-all {{ 'sidebar-item-active' if request.endpoint == 'views.support_inbox' else 'text-shop-grey hover:bg-[#EDEEEF] rounded-md' }}">
+                    <i class="ri-mail-line text-lg"></i>
+                    Support Inbox
                 </a>
             </div>
         </nav>
+        
+        <!-- SIDEBAR FOOTER (Unified Account & Logout) -->
+        <div class="mt-auto border-t border-shop-border relative p-4">
+            <!-- Unified Menu Popup -->
+            <div id="logout-popup" class="absolute bottom-[110%] left-4 right-4 bg-white rounded-lg shadow-2xl overflow-hidden mb-2 z-[130] border border-shop-border">
+                <a href="#" class="w-full px-4 py-4 text-[10px] font-bold uppercase text-ink hover:bg-gray-50 transition-all flex items-center justify-between border-b border-shop-border">
+                    <div class="flex items-center gap-3">
+                        <i class="ri-settings-4-line text-blue-600 text-lg"></i>
+                        <span>System Settings</span>
+                    </div>
+                    <i class="ri-arrow-right-s-line text-gray-300"></i>
+                </a>
 
-        <div class="p-6 bg-slate-950 text-center">
-            <p class="text-[10px] text-slate-500">Logged in as <b>{{ current_user.username }}</b></p>
+                <a href="{{ url_for('auth.logout') }}" onclick="startLoading()" class="w-full px-4 py-4 text-[10px] font-bold uppercase text-red-600 hover:bg-red-50 transition-all flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="ri-logout-box-r-line text-lg"></i>
+                        <span>Sign Out</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Profile Trigger -->
+            <div onclick="toggleLogoutPopup()" class="bg-white border border-shop-border rounded-xl p-3 cursor-pointer flex items-center gap-3 transition-all hover:bg-gray-50 group">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                    {{ current_user.username[0] | upper }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-[11px] font-bold text-ink uppercase truncate">{{ current_user.username }}</p>
+                    <p class="text-[8px] font-bold text-blue-600 uppercase tracking-widest">Administrator</p>
+                </div>
+                <i id="chevron-icon" class="ri-arrow-up-s-line text-shop-grey transition-transform duration-300"></i>
+            </div>
         </div>
     </aside>
 
-    <!-- MAIN WRAPPER -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden">
-        
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col overflow-hidden min-w-0">
         <!-- TOP HEADER -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-10 shrink-0 z-10">
+        <header class="h-16 bg-white border-b border-shop-border flex items-center justify-between px-4 lg:px-8 shrink-0 z-[100]">
             <div class="flex items-center gap-4">
-                <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">{% block header_title %}Control Overview{% endblock %}</h2>
+                <!-- Mobile Menu Button -->
+                <button @click="mobileMenu = true" class="lg:hidden p-2 text-shop-grey">
+                    <i class="ri-menu-2-line text-2xl"></i>
+                </button>
+                <div class="hidden sm:block">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-tight">
+                        <span class="font-serif italic capitalize">{% block header_title %}Control Overview{% endblock %}</span>
+                    </span>
+                </div>
             </div>
             
-            <div class="flex items-center gap-6">
-                <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-600 font-black">
-                    {{ current_user.username[0] | upper }}
+            <div class="flex items-center gap-4">
+                <div id="clock" class="text-[10px] font-bold text-blue-600 uppercase hidden xs:block">00:00:00</div>
+                <div class="flex items-center gap-2 text-[9px] font-bold text-emerald-500 uppercase">
+                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> Server Active
                 </div>
             </div>
         </header>
 
         <!-- PAGE CONTENT -->
-        <div class="flex-1 overflow-y-auto p-10 no-scrollbar">
-            <!-- Flash Messages -->
-            {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                <div class="mb-6 p-4 rounded-xl text-sm font-bold border {% if category == 'success' %} bg-emerald-50 text-emerald-700 border-emerald-200 {% else %} bg-red-50 text-red-700 border-red-200 {% endif %}">
-                    {{ message }}
-                </div>
-                {% endfor %}
-            {% endif %}
-            {% endwith %}
-
+        <div class="flex-1 overflow-y-auto p-4 lg:p-8 no-scrollbar">
             {% block content %}{% endblock %}
         </div>
     </main>
 
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+    <script>
+        /** LOADER FUNCTIONS **/
+        function startLoading() {
+            const loader = document.getElementById('globalLoader');
+            if (loader) {
+                loader.classList.remove('hidden');
+                loader.classList.add('flex');
+            }
+            document.querySelectorAll('button, a, form').forEach(el => el.classList.add('btn-loading'));
+        }
+
+        function stopLoading() {
+            const loader = document.getElementById('globalLoader');
+            if (loader) {
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+            }
+            document.querySelectorAll('.btn-loading').forEach(el => el.classList.remove('btn-loading'));
+        }
+
+        window.onpageshow = function(event) {
+            stopLoading();
+        };
+
+        // Toggle Logout Popup
+        function toggleLogoutPopup() {
+            const popup = document.getElementById('logout-popup');
+            const chevron = document.getElementById('chevron-icon');
+            popup.classList.toggle('active');
+            
+            if(popup.classList.contains('active')) {
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Close popup when clicking outside
+        window.addEventListener('click', function(e) {
+            const sidebarFooter = document.querySelector('.mt-auto');
+            if (sidebarFooter && !sidebarFooter.contains(e.target)) {
+                const popup = document.getElementById('logout-popup');
+                if(popup) popup.classList.remove('active');
+                const chevron = document.getElementById('chevron-icon');
+                if(chevron) chevron.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        // Time Clock
+        function updateClock() {
+            const clockEl = document.getElementById('clock');
+            if(clockEl) clockEl.innerText = new Date().toLocaleTimeString('en-GB');
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
 </body>
 </html>

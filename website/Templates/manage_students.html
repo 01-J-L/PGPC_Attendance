@@ -1,47 +1,86 @@
 {% extends "admin_base.html" %}
-{% block header_title %}Student Registry Management{% endblock %}
+
+{% block title %}Student Registry{% endblock %}
+{% block header_title %}Institutional Registry{% endblock %}
 
 {% block content %}
-<div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm mb-10">
-    <form method="GET" action="{{ url_for('views.manage_students') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div class="md:col-span-2 relative">
-            <input type="text" name="search" value="{{ search }}" placeholder="Search by name or ID..." class="w-full pl-4 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl">
+<div class="mb-8">
+    <h2 class="text-xl lg:text-2xl font-serif font-bold text-black italic">Student Registry</h2>
+    <p class="text-[10px] lg:text-xs text-shop-grey mt-1 uppercase tracking-widest">Database of active institutional identities</p>
+</div>
+
+<!-- SEARCH & FILTER SECTION -->
+<div class="card p-6 mb-8 bg-white">
+    <form method="GET" action="{{ url_for('views.manage_students') }}" class="flex flex-col md:flex-row gap-4">
+        <div class="flex-1 relative">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search by name or ID number..." 
+                   class="w-full pl-4 pr-4 py-3 bg-shop-bg border-none text-sm placeholder:text-gray-400 focus:ring-1 focus:ring-blue-600 transition-all">
         </div>
-        <button type="submit" class="bg-slate-900 text-white font-bold py-3 rounded-xl">Search Records</button>
+        <button type="submit" class="bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest px-8 py-3 hover:bg-black transition-all active:scale-95">
+            Filter Records
+        </button>
     </form>
 </div>
 
-<div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
-    <table class="w-full text-left">
-        <thead class="bg-slate-50 text-[10px] uppercase text-slate-400 font-black tracking-widest">
-            <tr>
-                <th class="px-8 py-5">Full Name & ID</th>
-                <th class="px-8 py-5">Degree & Year</th>
-                <th class="px-8 py-5">Hardware Binding</th>
-                <th class="px-8 py-5 text-right">Actions</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-            {% for s in students %}
-            <tr class="hover:bg-slate-50/50 transition-colors">
-                <td class="px-8 py-6">
-                    <div class="font-black text-slate-800">{{ s.full_name }}</div>
-                    <div class="text-xs text-slate-500">{{ s.student_number }}</div>
-                </td>
-                <td class="px-8 py-6">
-                    <div class="text-sm font-bold text-slate-700">{{ s.course.name }}</div>
-                    <div class="text-xs text-slate-400">{{ s.year_level.name }}</div>
-                </td>
-                <td class="px-8 py-6">
-                    <code class="text-[10px] bg-slate-100 px-2 py-1 rounded border text-slate-500">{{ s.user.device_id or 'None' }}</code>
-                </td>
-                <td class="px-8 py-6 text-right space-x-2">
-                    <a href="{{ url_for('views.reset_device', user_id=s.user.id) }}" class="text-orange-600 text-xs">Reset Device</a>
-                    <a href="{{ url_for('views.edit_student', id=s.id) }}" class="text-blue-600 font-bold">Edit</a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<!-- REGISTRY TABLE -->
+<div class="card overflow-hidden">
+    <div class="p-6 border-b border-shop-border bg-shop-cream flex justify-between items-center">
+        <h4 class="text-[10px] font-bold uppercase tracking-widest text-shop-grey">Registry Activity Log</h4>
+        <div class="text-[9px] font-bold text-blue-600 uppercase tracking-tighter">Total: {{ students|length }} Students</div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[800px]">
+            <thead>
+                <tr class="text-[11px] uppercase tracking-wider text-shop-grey border-b border-shop-border bg-white">
+                    <th class="px-8 py-4 font-semibold">Identity / Student ID</th>
+                    <th class="px-8 py-4 font-semibold">Program / Level</th>
+                    <th class="px-8 py-4 font-semibold">Hardware Key Binding</th>
+                    <th class="px-8 py-4 font-semibold text-right">Administrative Action</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm divide-y divide-shop-border bg-white">
+                {% for s in students %}
+                <tr class="hover:bg-shop-cream transition-colors">
+                    <td class="px-8 py-6">
+                        <div class="font-bold text-black">{{ s.full_name }}</div>
+                        <div class="text-[10px] text-shop-grey uppercase tracking-tight">{{ s.student_number }}</div>
+                    </td>
+                    <td class="px-8 py-6">
+                        <div class="text-xs font-bold text-black uppercase">{{ s.course.name }}</div>
+                        <div class="text-[10px] text-shop-grey">{{ s.year_level.name }}</div>
+                    </td>
+                    <td class="px-8 py-6">
+                        <div class="flex items-center gap-2">
+                            {% if s.user.device_id %}
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                                <code class="text-[10px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded uppercase">{{ s.user.device_id[:12] }}...</code>
+                            {% else %}
+                                <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+                                <span class="text-[10px] font-bold text-amber-500 uppercase">Unbound</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-8 py-6 text-right space-x-4">
+                        <a href="{{ url_for('views.reset_device', user_id=s.user.id) }}" 
+                           class="text-[10px] font-bold uppercase text-amber-600 hover:text-amber-800 transition-all"
+                           onclick="return confirm('Release hardware binding for this user?')">
+                           Reset Device
+                        </a>
+                        <a href="{{ url_for('views.edit_student', id=s.id) }}" 
+                           class="text-[10px] font-bold uppercase text-blue-600 hover:text-blue-800 transition-all border-l border-shop-border pl-4">
+                           Manage
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="px-8 py-20 text-center">
+                        <p class="text-xs font-serif italic text-shop-grey">No institutional records found matching your criteria.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}

@@ -142,29 +142,102 @@ def student_settings():
 
     return render_template("student_settings.html", user=current_user, student=student)
 
-# --- ADMIN: ATTENDANCE SETUP ---
+# --- ADMIN: ATTENDANCE SETUP & LOGS ---
 @views.route('/admin/attendance-setup', methods=['GET', 'POST'])
 @login_required
 def attendance_setup():
-    if current_user.role != 'admin': abort(403)
+    if current_user.role != 'admin':
+        abort(403)
+
     if request.method == 'POST':
-        start_obj = datetime.strptime(request.form.get('start_time'), '%H:%M').time()
-        end_obj = datetime.strptime(request.form.get('end_time'), '%H:%M').time()
-        
-        new_session = AttendanceSession(
-            session_name=request.form.get('session_name'),
-            start_time=start_obj,
-            end_time=end_obj,
-            latitude=float(request.form.get('latitude')),
-            longitude=float(request.form.get('longitude')),
-            radius=int(request.form.get('radius'))
-        )
-        db.session.add(new_session)
-        db.session.commit()
-        flash('Location-based session created!', 'success')
+        try:
+            start_obj = datetime.strptime(request.form.get('start_time'), '%H:%M').time()
+            end_obj = datetime.strptime(request.form.get('end_time'), '%H:%M').time()
+            
+            new_session = AttendanceSession(
+                session_name=request.form.get('session_name'),
+                start_time=start_obj,
+                end_time=end_obj,
+                latitude=float(request.form.get('latitude')),
+                longitude=float(request.form.get('longitude')),
+                radius=int(request.form.get('radius'))
+            )
+            db.session.add(new_session)
+            db.session.commit()
+            flash('Geo-fenced session activated successfully!', 'success')
+            return redirect(url_for('views.attendance_setup'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error creating session: {str(e)}', 'error')
     
-    sessions = AttendanceSession.query.all()
-    return render_template("admin_attendance.html", user=current_user, sessions=sessions)
+    # Query all sessions (Active/Scheduled)
+    sessions = AttendanceSession.query.order_by(AttendanceSession.id.desc()).all()
+    
+    # Query logs (Joining Student and AttendanceSession for the table)
+    logs = AttendanceRecord.query.order_by(AttendanceRecord.time_in.desc()).all()
+    
+    return render_template("admin_attendance.html", 
+                           user=current_user, 
+                           sessions=sessions, 
+                           logs=logs)
+
+# --- ADMIN: VIEW SPECIFIC SESSION LOGS ---
+@views.route('/admin/attendance-session/<int:id>')
+@login_required
+def session_details(id):
+    if current_user.role != 'admin':
+        abort(403)
+    
+    session = AttendanceSession.query.get_or_404(id)
+    # Get logs specifically for this session
+    logs = AttendanceRecord.query.filter_by(session_id=id).order_by(AttendanceRecord.time_in.desc()).all()
+    
+    return render_template("admin_session_details.html", user=current_user, session=session, logs=logs)
+
+# --- ADMIN: DELETE ATTENDANCE SESSION ---
+@views.route('/admin/delete-session/<int:id>')
+@login_required
+def delete_attendance_session(id):
+    if current_user.role != 'admin':
+        abort(403)
+        
+    session_to_delete = AttendanceSession.query.get_or_404(id)
+    
+    try:
+        # Note: Records associated with this session will stay in DB 
+        # unless you have cascade delete configured in your models.
+        db.session.delete(session_to_delete)
+        db.session.commit()
+        flash('Attendance session deleted successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash('Could not delete session.', 'error')
+        
+    return redirect(url_for('views.attendance_setup'))
+
+# --- ADMIN: EDIT SESSION (Simplified Logic) ---
+@views.route('/admin/edit-session/<int:id>', methods=['POST'])
+@login_required
+def edit_attendance_session(id):
+    if current_user.role != 'admin':
+        abort(403)
+        
+    sess = AttendanceSession.query.get_or_404(id)
+    try:
+        sess.session_name = request.form.get('session_name')
+        sess.start_time = datetime.strptime(request.form.get('start_time'), '%H:%M').time()
+        sess.end_time = datetime.strptime(request.form.get('end_time'), '%H:%M').time()
+        sess.radius = int(request.form.get('radius'))
+        sess.latitude = float(request.form.get('latitude'))
+        sess.longitude = float(request.form.get('longitude'))
+        
+        db.session.commit()
+        flash('Session updated successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash('Update failed. Please check your inputs.', 'error')
+        
+    return redirect(url_for('views.attendance_setup'))
 
 @views.route('/student/attendance')
 @login_required
