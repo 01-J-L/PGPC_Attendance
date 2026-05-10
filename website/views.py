@@ -1,6 +1,9 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
 from flask_login import login_required, current_user
-from .models import SupportTicket, Student, User, Grade, Section, Term, AttendanceSession, AttendanceRecord
+from .models import (
+    SupportTicket, Student, User, Course, 
+    Department, YearLevel, AttendanceSession, AttendanceRecord
+)
 from . import db
 from datetime import datetime, time
 import math
@@ -28,34 +31,45 @@ def dashboard():
 @views.route('/setup_profile', methods=['GET', 'POST'])
 @login_required
 def setup_profile():
-    # If already set up, redirect to dashboard
-    if current_user.student_profile:
+    # Only students who haven't completed a profile can access this
+    if current_user.role != 'student' or current_user.student_profile:
         return redirect(url_for('views.dashboard'))
 
     if request.method == 'POST':
+        full_name = request.form.get('full_name')
+        student_number = request.form.get('student_number')
+        contact_number = request.form.get('contact_number')
+        parent_name = request.form.get('parent_name')
+        course_id = request.form.get('course_id')
+        year_level_id = request.form.get('year_level_id')
+        dept_id = request.form.get('dept_id')
+
         new_student = Student(
             user_id=current_user.id,
-            full_name=request.form.get('full_name'),
-            student_number=request.form.get('student_number'),
-            contact_number=request.form.get('contact_number'),
-            parent_name=request.form.get('parent_name'),
-            grade_id=request.form.get('grade_id'),
-            section_id=request.form.get('section_id'),
-            term_id=request.form.get('term_id')
+            full_name=full_name,
+            student_number=student_number,
+            contact_number=contact_number,
+            parent_name=parent_name,
+            course_id=course_id,
+            year_level_id=year_level_id,
+            dept_id=dept_id
         )
+        
         try:
             db.session.add(new_student)
             db.session.commit()
-            flash('Profile completed successfully!', 'success')
+            flash('College profile created successfully!', 'success')
             return redirect(url_for('views.dashboard'))
         except Exception as e:
             db.session.rollback()
-            flash('Error: Student Number might already be in use.', 'error')
+            flash('Error: Student ID already registered or database error.', 'error')
 
-    grades = Grade.query.all()
-    sections = Section.query.all()
-    terms = Term.query.all()
-    return render_template("setup_profile.html", grades=grades, sections=sections, terms=terms)
+    # Fetch lookup data for the dropdowns
+    courses = Course.query.all()
+    years = YearLevel.query.all()
+    depts = Department.query.all()
+    
+    return render_template("setup_profile.html", courses=courses, years=years, depts=depts)
 
 # --- ADMIN: MAIN DASHBOARD OVERVIEW ---
 @views.route('/admin/dashboard')
@@ -93,28 +107,36 @@ def calculate_distance(lat1, lon1, lat2, lon2):
 @views.route('/student/settings', methods=['GET', 'POST'])
 @login_required
 def student_settings():
+    # Only students can access this
     if current_user.role != 'student':
         abort(403)
         
     student = current_user.student_profile
+    # If a student somehow bypassed setup_profile, send them back
     if not student:
         return redirect(url_for('views.setup_profile'))
 
     if request.method == 'POST':
-        # Update User data
-        current_user.email = request.form.get('email')
+        # 1. Update Account Data (User Table)
+        new_email = request.form.get('email')
         
-        # Update Student data
+        # 2. Update Profile Data (Student Table)
         student.full_name = request.form.get('full_name')
         student.contact_number = request.form.get('contact_number')
         student.parent_name = request.form.get('parent_name')
         
-        try:
-            db.session.commit()
-            flash('Your profile has been updated successfully!', 'success')
-        except Exception as e:
-            db.session.rollback()
-            flash('Error updating profile. Email might already be in use.', 'error')
+        # Check if email is already taken by another user
+        existing_user = User.query.filter_by(email=new_email).first()
+        if existing_user and existing_user.id != current_user.id:
+            flash('Error: This email address is already registered to another account.', 'error')
+        else:
+            current_user.email = new_email
+            try:
+                db.session.commit()
+                flash('Your profile has been updated successfully!', 'success')
+            except Exception:
+                db.session.rollback()
+                flash('An error occurred while saving your profile.', 'error')
             
         return redirect(url_for('views.student_settings'))
 
@@ -229,56 +251,83 @@ def attendance_action(session_id, action):
         flash('Invalid attendance action.', 'error')
 
     return redirect(url_for('views.student_attendance'))
+
 # --- ADMIN: MANAGE STUDENTS (SEARCH & FILTER) ---
 @views.route('/admin/manage_students')
 @login_required
 def manage_students():
+    # Security: Ensure only admins can access
     if current_user.role != 'admin':
         abort(403)
     
+    # Get filter parameters from the URL (if any)
     search_query = request.args.get('search', '')
-    grade_filter = request.args.get('grade', '')
+    course_filter = request.args.get('course', '')
 
+    # Start the query by joining Student and User tables
     query = Student.query.join(User)
     
+    # Apply search filter if text was entered
     if search_query:
-        query = query.filter((Student.full_name.contains(search_query)) | (Student.student_number.contains(search_query)))
+        query = query.filter((Student.full_name.contains(search_query)) | 
+                             (Student.student_number.contains(search_query)))
     
-    if grade_filter:
-        query = query.filter(Student.grade_id == grade_filter)
+    # Apply course filter if a course was selected
+    if course_filter:
+        query = query.filter(Student.course_id == course_filter)
 
+    # Execute query
     students = query.all()
-    grades = Grade.query.all()
     
-    return render_template("manage_students.html", user=current_user, students=students, grades=grades, search=search_query)
+    # Fetch all courses for the filter dropdown menu
+    courses = Course.query.all()
+    
+    return render_template("manage_students.html", 
+                           user=current_user, 
+                           students=students, 
+                           courses=courses, 
+                           search=search_query)
 
 # --- ADMIN: EDIT STUDENT ---
 @views.route('/admin/edit_student/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit_student(id):
+    # Security check
     if current_user.role != 'admin':
         abort(403)
         
+    # Get student record or return 404 error
     student = Student.query.get_or_404(id)
     
     if request.method == 'POST':
+        # 1. Update Student Profile Fields
         student.full_name = request.form.get('full_name')
         student.student_number = request.form.get('student_number')
-        student.grade_id = request.form.get('grade_id')
-        student.section_id = request.form.get('section_id')
         student.contact_number = request.form.get('contact_number')
+        student.course_id = request.form.get('course_id')
+        student.year_level_id = request.form.get('year_level_id')
         
-        # Update User credentials via relationship
-        student.user.username = request.form.get('username')
+        # 2. Update linked User account info (Email)
+        # Note: We access the User table through the relationship 'user'
         student.user.email = request.form.get('email')
         
-        db.session.commit()
-        flash(f'Profile for {student.full_name} updated.', 'success')
-        return redirect(url_for('views.manage_students'))
+        try:
+            db.session.commit()
+            flash(f'College profile for {student.full_name} has been updated.', 'success')
+            return redirect(url_for('views.manage_students'))
+        except Exception as e:
+            db.session.rollback()
+            flash('Update failed. Ensure the Email or Student ID is not already in use.', 'error')
 
-    grades = Grade.query.all()
-    sections = Section.query.all()
-    return render_template("edit_student.html", user=current_user, student=student, grades=grades, sections=sections)
+    # Fetch lookup data for the edit form dropdowns
+    courses = Course.query.all()
+    year_levels = YearLevel.query.all()
+    
+    return render_template("edit_student.html", 
+                           user=current_user, 
+                           student=student, 
+                           courses=courses, 
+                           years=year_levels)
 
 # --- ADMIN: RESET DEVICE ID ---
 @views.route('/admin/reset_device/<int:user_id>')

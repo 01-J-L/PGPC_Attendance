@@ -52,25 +52,29 @@ def create_database(app):
     if not os.path.exists('website/' + DB_NAME):
         with app.app_context():
             db.create_all()
-            print('Created Database!')
+            from .models import Course, YearLevel, Department, User
             
-            # Populate dummy data for grades, sections, terms if empty
-            from .models import Grade, Section, Term, User
-            if not Grade.query.first():
-                db.session.add_all([Grade(name="Grade 11"), Grade(name="Grade 12")])
-                db.session.add_all([Section(name="Section A"), Section(name="Section B")])
-                db.session.add_all([Term(name="First Semester"), Term(name="Second Semester")])
-                db.session.commit()
-
-            # Create default Admin user
-            if not User.query.filter_by(username='admin').first():
+            # Seed College Data
+            if not Course.query.first():
+                db.session.add_all([
+                    Course(name="BS in Information Technology"),
+                    Course(name="BS in Computer Science"),
+                    Course(name="BS in Business Admin")
+                ])
+                db.session.add_all([
+                    YearLevel(name="1st Year"), YearLevel(name="2nd Year"),
+                    YearLevel(name="3rd Year"), YearLevel(name="4th Year")
+                ])
+                db.session.add_all([
+                    Department(name="College of Computer Studies"),
+                    Department(name="College of Business")
+                ])
+                # Create default Admin user
                 admin_user = User(
-                    username='admin',
-                    email='admin@mca.edu.ph', # Added dummy email for admin
+                    username='admin', email='admin@college.edu',
                     password_hash=generate_password_hash('admin123', method='pbkdf2:sha256'),
-                    role='admin',
-                    is_verified=True 
+                    role='admin', is_verified=True 
                 )
                 db.session.add(admin_user)
                 db.session.commit()
-                print('Default Admin Created!')
+            print('Database Created with College Seeds!')

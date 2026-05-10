@@ -1,97 +1,46 @@
 {% extends "admin_base.html" %}
-
-{% block title %}Manage Students{% endblock %}
-{% block header_title %}Student Management Registry{% endblock %}
+{% block header_title %}Student Registry Management{% endblock %}
 
 {% block content %}
-<!-- SEARCH & FILTER BAR -->
 <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm mb-10">
     <form method="GET" action="{{ url_for('views.manage_students') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div class="md:col-span-2 relative">
-            <i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" name="search" value="{{ search }}" placeholder="Search by name or student number..." 
-                class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search by name or ID..." class="w-full pl-4 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl">
         </div>
-        <div>
-            <select name="grade" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none appearance-none">
-                <option value="">All Grade Levels</option>
-                {% for g in grades %}
-                <option value="{{ g.id }}">Grade {{ g.name }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <button type="submit" class="bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-black transition-all">
-            Filter Results
-        </button>
+        <button type="submit" class="bg-slate-900 text-white font-bold py-3 rounded-xl">Search Records</button>
     </form>
 </div>
 
-<!-- STUDENTS TABLE -->
 <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
-    <table class="w-full text-left border-collapse">
+    <table class="w-full text-left">
         <thead class="bg-slate-50 text-[10px] uppercase text-slate-400 font-black tracking-widest">
             <tr>
-                <th class="px-8 py-5">Student Identity</th>
-                <th class="px-8 py-5">Account Credentials</th>
+                <th class="px-8 py-5">Full Name & ID</th>
+                <th class="px-8 py-5">Degree & Year</th>
                 <th class="px-8 py-5">Hardware Binding</th>
-                <th class="px-8 py-5 text-right">Administrative Actions</th>
+                <th class="px-8 py-5 text-right">Actions</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-            {% for student in students %}
+            {% for s in students %}
             <tr class="hover:bg-slate-50/50 transition-colors">
                 <td class="px-8 py-6">
-                    <div class="font-black text-slate-800">{{ student.full_name }}</div>
-                    <div class="text-xs text-slate-500 font-medium">ID: {{ student.student_number }}</div>
+                    <div class="font-black text-slate-800">{{ s.full_name }}</div>
+                    <div class="text-xs text-slate-500">{{ s.student_number }}</div>
                 </td>
                 <td class="px-8 py-6">
-                    <div class="text-sm font-bold text-slate-700">@{{ student.user.username }}</div>
-                    <div class="text-xs text-blue-500">{{ student.user.email }}</div>
+                    <div class="text-sm font-bold text-slate-700">{{ s.course.name }}</div>
+                    <div class="text-xs text-slate-400">{{ s.year_level.name }}</div>
                 </td>
                 <td class="px-8 py-6">
-                    {% if student.user.device_id %}
-                    <div class="flex flex-col gap-1">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Current ID:</span>
-                        <code class="text-[10px] bg-slate-100 px-2 py-1 rounded border border-slate-200 text-slate-600 font-mono">
-                            {{ student.user.device_id }}
-                        </code>
-                    </div>
-                    {% else %}
-                    <span class="text-xs text-slate-300 italic">Unbound</span>
-                    {% endif %}
+                    <code class="text-[10px] bg-slate-100 px-2 py-1 rounded border text-slate-500">{{ s.user.device_id or 'None' }}</code>
                 </td>
                 <td class="px-8 py-6 text-right space-x-2">
-                    <!-- Reset Device -->
-                    <a href="{{ url_for('views.reset_device', user_id=student.user.id) }}" 
-                       onclick="return confirm('Allow user to log in from a new device?')"
-                       class="inline-flex items-center justify-center w-9 h-9 bg-orange-50 text-orange-600 rounded-lg hover:bg-orange-600 hover:text-white transition-all" 
-                       title="Reset Device ID">
-                        <i class="ri-device-recover-line text-lg"></i>
-                    </a>
-                    
-                    <!-- Edit Profile -->
-                    <a href="{{ url_for('views.edit_student', id=student.id) }}" 
-                       class="inline-flex items-center justify-center w-9 h-9 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-all"
-                       title="Edit Profile">
-                        <i class="ri-edit-box-line text-lg"></i>
-                    </a>
-
-                    <!-- Delete Account -->
-                    <a href="{{ url_for('views.delete_student', id=student.id) }}" 
-                       onclick="return confirm('Permanently delete this account and profile?')"
-                       class="inline-flex items-center justify-center w-9 h-9 bg-red-50 text-red-500 rounded-lg hover:bg-red-600 hover:text-white transition-all"
-                       title="Delete Account">
-                        <i class="ri-delete-bin-line text-lg"></i>
-                    </a>
+                    <a href="{{ url_for('views.reset_device', user_id=s.user.id) }}" class="text-orange-600 text-xs">Reset Device</a>
+                    <a href="{{ url_for('views.edit_student', id=s.id) }}" class="text-blue-600 font-bold">Edit</a>
                 </td>
             </tr>
             {% endfor %}
-            
-            {% if not students %}
-            <tr>
-                <td colspan="4" class="px-8 py-20 text-center text-slate-400 italic">No students matching your search criteria.</td>
-            </tr>
-            {% endif %}
         </tbody>
     </table>
 </div>
