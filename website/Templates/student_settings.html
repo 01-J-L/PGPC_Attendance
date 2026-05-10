@@ -1,0 +1,80 @@
+{% extends "student_base.html" %}
+
+{% block title %}Account Settings{% endblock %}
+{% block header_title %}Edit Profile Information{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-8 border-b border-slate-50 bg-slate-50/50">
+            <h3 class="text-xl font-black text-slate-800">Personal Details</h3>
+            <p class="text-xs text-slate-400 mt-1">Update your contact information and profile details.</p>
+        </div>
+
+        <form action="{{ url_for('views.student_settings') }}" method="POST" class="p-8 space-y-6">
+            
+            <!-- Full Name -->
+            <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Full Name</label>
+                <div class="relative">
+                    <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                    <input type="text" name="full_name" value="{{ student.full_name }}" required
+                        class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Email Address -->
+            <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Email Address</label>
+                <div class="relative">
+                    <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                    <input type="email" name="email" value="{{ user.email }}" required
+                        class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Contact Number -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Contact Number</label>
+                    <div class="relative">
+                        <i data-lucide="phone" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                        <input type="text" name="contact_number" value="{{ student.contact_number }}" required
+                            class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                    </div>
+                </div>
+
+                <!-- Parent Name -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Parent/Guardian</label>
+                    <div class="relative">
+                        <i data-lucide="heart" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                        <input type="text" name="parent_name" value="{{ student.parent_name }}" required
+                            class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-50 flex flex-col sm:flex-row gap-4">
+                <button type="submit" 
+                    class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-100 transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="save" class="w-5 h-5"></i>
+                    Save Changes
+                </button>
+                <a href="{{ url_for('views.dashboard') }}" 
+                   class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-center font-bold py-4 rounded-2xl transition-all">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Info Box -->
+    <div class="mt-8 p-6 bg-blue-50 rounded-3xl border border-blue-100 flex gap-4">
+        <i data-lucide="info" class="w-6 h-6 text-blue-500 shrink-0"></i>
+        <p class="text-xs text-blue-700 leading-relaxed">
+            <b>Note:</b> You cannot change your Student ID Number or Grade Placement. If these details are incorrect, please visit the <b>Registrar's Office</b> for manual adjustment.
+        </p>
+    </div>
+</div>
+{% endblock %}

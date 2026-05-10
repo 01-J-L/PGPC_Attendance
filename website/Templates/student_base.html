@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} | Student Portal</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar span,
+            .sidebar .user-info {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                width: 280px;
+            }
+
+            .sidebar.open span {
+                display: inline;
+            }
+        }
+    </style>
+</head>
+
+<body class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar bg-white border-r border-slate-200 flex flex-col h-screen sticky top-0">
+        <div class="p-8 flex items-center gap-3 text-indigo-600">
+            <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+            <span class="font-extrabold text-xl tracking-tight">PGPC PORTAL</span>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-1">
+            <a href="{{ url_for('views.dashboard') }}"
+                class="flex items-center gap-3 p-3 rounded-xl transition-all {% if request.endpoint == 'views.dashboard' %} bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-200 {% else %} text-slate-500 hover:bg-slate-50 {% endif %}">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('views.student_attendance') }}"
+                class="flex items-center gap-3 p-3 rounded-xl transition-all {% if request.endpoint == 'views.student_attendance' %} bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-200 {% else %} text-slate-500 hover:bg-slate-50 {% endif %}">
+                <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                <span>Attendance</span>
+            </a>
+            <a href="{{ url_for('views.student_settings') }}"
+                class="flex items-center gap-3 p-3 rounded-xl transition-all {% if request.endpoint == 'views.student_settings' %} bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-200 {% else %} text-slate-500 hover:bg-slate-50 {% endif %}">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-2xl">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+                    {{ current_user.username[0] | upper }}
+                </div>
+                <div class="user-info overflow-hidden">
+                    <p class="text-xs font-bold text-slate-800 truncate">{{ student.full_name if student else
+                        current_user.username }}</p>
+                    <p class="text-[10px] text-slate-400 font-medium">Student Account</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col min-w-0">
+        <!-- HEADER -->
+        <header
+            class="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-40">
+            <div class="flex items-center gap-4">
+                <button class="md:hidden text-slate-600"
+                    onclick="document.getElementById('sidebar').classList.toggle('open')">
+                    <i data-lucide="menu"></i>
+                </button>
+                <h2 class="font-bold text-slate-800 tracking-tight">{% block header_title %}Student Workspace{% endblock
+                    %}</h2>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <a href="{{ url_for('auth.logout') }}"
+                    class="flex items-center gap-2 text-sm font-bold text-red-500 hover:bg-red-50 px-4 py-2 rounded-lg transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Sign Out</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        <div class="px-8 pt-6">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div
+                class="p-4 rounded-xl text-sm font-bold border {% if category == 'success' %} bg-emerald-50 text-emerald-700 border-emerald-100 {% else %} bg-red-50 text-red-700 border-red-100 {% endif %} flex items-center gap-2">
+                <i data-lucide="{% if category == 'success' %}check-circle{% else %}alert-circle{% endif %}"
+                    class="w-4 h-4"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- CONTENT BLOCK -->
+        <div class="p-8">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>

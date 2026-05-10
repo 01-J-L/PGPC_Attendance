@@ -25,24 +25,35 @@
         </div>
 
         <nav class="flex-1 p-6 space-y-3">
+            <!-- DASHBOARD -->
             <a href="{{ url_for('views.admin_dashboard') }}" 
                class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.admin_dashboard' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
                 <i class="ri-dashboard-line text-xl"></i>
                 <span>Dashboard</span>
             </a>
             
+            <!-- MANAGE STUDENTS -->
             <a href="{{ url_for('views.manage_students') }}" 
                class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.manage_students' or request.endpoint == 'views.edit_student' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
                 <i class="ri-group-line text-xl"></i>
                 <span>Manage Students</span>
             </a>
 
+            <!-- ATTENDANCE SETUP (NEW BUTTON) -->
+            <a href="{{ url_for('views.attendance_setup') }}" 
+               class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.attendance_setup' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
+                <i class="ri-calendar-check-line text-xl"></i>
+                <span>Attendance Setup</span>
+            </a>
+
+            <!-- SUPPORT INBOX -->
             <a href="{{ url_for('views.support_inbox') }}" 
                class="flex items-center gap-4 p-4 rounded-2xl transition-all {% if request.endpoint == 'views.support_inbox' %} bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/20 {% else %} text-slate-400 hover:text-white hover:bg-slate-800 {% endif %}">
                 <i class="ri-mail-line text-xl"></i>
                 <span>Support Inbox</span>
             </a>
 
+            <!-- SYSTEM LINKS -->
             <div class="pt-6 mt-6 border-t border-slate-800">
                 <p class="text-[10px] text-slate-500 uppercase font-bold px-4 mb-4">System</p>
                 

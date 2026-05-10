@@ -47,3 +47,24 @@ class SupportTicket(db.Model):
     category = db.Column(db.String(100))
     message = db.Column(db.Text)
     date_submitted = db.Column(db.DateTime, default=datetime.utcnow)
+
+class AttendanceSession(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    session_name = db.Column(db.String(100))
+    date = db.Column(db.Date, default=datetime.utcnow().date())
+    start_time = db.Column(db.Time, nullable=False)
+    end_time = db.Column(db.Time, nullable=False)
+    # CHECK THESE THREE LINES:
+    latitude = db.Column(db.Float, nullable=True)
+    longitude = db.Column(db.Float, nullable=True)
+    radius = db.Column(db.Integer, default=100)
+    
+    records = db.relationship('AttendanceRecord', backref='session', cascade="all, delete")
+
+class AttendanceRecord(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey('student.id'))
+    session_id = db.Column(db.Integer, db.ForeignKey('attendance_session.id'))
+    time_in = db.Column(db.DateTime, nullable=True)
+    time_out = db.Column(db.DateTime, nullable=True)
+    status = db.Column(db.String(20), default="Present")

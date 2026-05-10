@@ -29,35 +29,7 @@
 </head>
 <body class="bg-primary dark:bg-dark min-h-screen flex flex-col transition-colors duration-300 relative overflow-hidden">
 
-    <!-- SUBSCRIPTION WARNING BANNER -->
-    {% if sub_warning and session.get('role') != 'admin' %}
-    <div id="sub-warning-banner" class="bg-red-600 text-white text-center py-3 px-4 font-bold text-sm relative z-[60] shadow-md animate-pulse">
-        <div class="container mx-auto flex items-center justify-center gap-2 pr-8">
-            <i class="ri-alarm-warning-fill text-xl"></i>
-            <span>
-                WARNING: System Subscription expires in 
-                <span class="underline text-yellow-300 text-lg">{{ sub_days_left }}</span> day(s)! 
-                Please contact the Administrator.
-            </span>
-        </div>
-        <button onclick="document.getElementById('sub-warning-banner').style.display = 'none';" 
-                class="absolute right-4 top-1/2 transform -translate-y-1/2 text-white/70 hover:text-white bg-red-700/50 hover:bg-red-800 p-1 rounded-full transition-colors">
-            <i class="ri-close-line text-lg font-bold"></i>
-        </button>
-    </div>
-    {% endif %}
-
-    <!-- Background Pattern -->
-    <div class="absolute inset-0 opacity-10 pointer-events-none bg-repeat z-0" style="background-image: url('https://www.transparenttextures.com/patterns/school.png');"></div>
-
-    <!-- Theme Toggle Button (Top Right) -->
-    <div class="absolute top-16 right-4 z-20 sm:top-4">
-        <button onclick="toggleTheme()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm flex items-center justify-center text-white transition-all border border-white/10 shadow-lg">
-            <i class="ri-sun-fill text-xl dark:hidden"></i>
-            <i class="ri-moon-fill text-xl hidden dark:block"></i>
-        </button>
-    </div>
-
+   
     <!-- Login Content Wrapper -->
     <div class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 relative z-10">
         <!-- Login Card -->

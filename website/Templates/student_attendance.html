@@ -1,0 +1,43 @@
+{% extends "student_base.html" %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    {% for s in sessions %}
+    <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+        <h3 class="text-xl font-black text-slate-800 mb-2">{{ s.session_name }}</h3>
+        <p class="text-xs text-slate-400 mb-6 italic">Required Radius: Within {{ s.radius }}m of Campus</p>
+
+        {% set record = my_records.get(s.id) %}
+        {% if not record %}
+            <button onclick="handleAttendance('{{ s.id }}', 'in')" 
+                    class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-indigo-100 flex items-center justify-center gap-2">
+                <i data-lucide="map-pin"></i> Clock IN
+            </button>
+        {% elif record and not record.time_out %}
+            <button onclick="handleAttendance('{{ s.id }}', 'out')" 
+                    class="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2">
+                <i data-lucide="log-out"></i> Clock OUT
+            </button>
+        {% else %}
+            <div class="bg-slate-50 p-6 rounded-2xl text-center text-emerald-500 font-bold">Logged Successfully</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function handleAttendance(sessionId, action) {
+    if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            // Redirect to the backend with coordinates
+            window.location.href = `/attendance/action/${sessionId}/${action}?lat=${lat}&lon=${lon}`;
+        }, function(error) {
+            alert("Error: You must enable location services to mark attendance.");
+        });
+    } else {
+        alert("Your browser does not support geolocation.");
+    }
+}
+</script>
+{% endblock %}
