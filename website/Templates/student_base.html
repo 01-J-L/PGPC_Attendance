@@ -4,145 +4,226 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock %} | Student Portal</title>
-    <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <title>{% block title %}{% endblock %} | Attendify Student</title>
+    <!-- Poppins Font - Matching the modern professional look of Attendify -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
-            --primary: #4f46e5;
-            --sidebar-width: 280px;
+            --navy: #002347; /* Attendify Primary Navy */
+            --yellow: #fdc632; /* Attendify Accent Gold */
+            --light-bg: #f9f9ff;
+            --card-shadow: 0px 10px 30px rgba(0, 35, 71, 0.1);
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: #2a2a2a;
         }
 
+        .bg-navy { background-color: var(--navy); }
+        .text-navy { color: var(--navy); }
+        .bg-gold { background-color: var(--yellow); }
+        .text-gold { color: var(--yellow); }
+        .border-gold { border-color: var(--yellow); }
+
+        /* Sidebar Styling */
         .sidebar {
-            width: var(--sidebar-width);
+            width: 280px;
+            background-color: var(--navy);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 28px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.6);
             transition: all 0.3s ease;
         }
 
-        @media (max-width: 1024px) {
-            .sidebar {
-                width: 80px;
-            }
+        .nav-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
 
-            .sidebar span,
-            .sidebar .user-info {
-                display: none;
-            }
+        .nav-link.active {
+            color: var(--yellow);
+            background: rgba(255, 255, 255, 0.08);
+            border-right: 4px solid var(--yellow);
+        }
+
+        /* Attendify Card Style */
+        .attendify-card {
+            background: white;
+            border-radius: 4px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease;
+        }
+
+        /* Custom Button */
+        .btn-attendify {
+            background-color: var(--yellow);
+            color: var(--navy);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 1px;
+            padding: 12px 24px;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-attendify:hover {
+            background-color: #e5b32d;
+            transform: translateY(-1px);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 85px; }
+            .sidebar span, .sidebar .logo-text, .sidebar .user-details { display: none; }
+            .nav-link { justify-content: center; padding: 20px 0; }
+            .user-footer { padding: 20px 0; justify-content: center; }
         }
 
         @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-                position: fixed;
-                z-index: 50;
-            }
-
-            .sidebar.open {
-                transform: translateX(0);
-                width: 280px;
-            }
-
-            .sidebar.open span {
-                display: inline;
-            }
+            .sidebar { transform: translateX(-100%); position: fixed; }
+            .sidebar.open { transform: translateX(0); width: 280px; }
+            .sidebar.open span, .sidebar.open .logo-text, .sidebar.open .user-details { display: inline; }
+            .sidebar.open .user-footer { padding: 20px 24px; justify-content: flex-start; }
         }
     </style>
 </head>
 
-<body class="flex min-h-screen">
+<body class="flex min-h-screen overflow-x-hidden">
 
     <!-- SIDEBAR -->
-    <aside id="sidebar" class="sidebar bg-white border-r border-slate-200 flex flex-col h-screen sticky top-0">
-        <div class="p-8 flex items-center gap-3 text-indigo-600">
-            <i data-lucide="graduation-cap" class="w-8 h-8"></i>
-            <span class="font-extrabold text-xl tracking-tight">PGPC PORTAL</span>
+    <aside id="sidebar" class="sidebar flex flex-col h-screen sticky top-0">
+        <!-- Logo Area - Inspired by Attendify Header -->
+        <div class="p-8 flex items-center gap-3 border-b border-white/10">
+            <div class="bg-gold p-2 rounded-sm shadow-lg">
+                <i data-lucide="layers" class="w-6 h-6 text-navy"></i>
+            </div>
+            <div class="logo-text">
+                <span class="font-extrabold text-xl text-white tracking-tight block leading-none">attendify</span>
+                <span class="text-[9px] font-bold text-gold uppercase tracking-[0.2em]">Student Portal</span>
+            </div>
         </div>
 
-        <nav class="flex-1 px-4 space-y-1">
+        <!-- Navigation -->
+        <nav class="flex-1 mt-4 space-y-1 overflow-y-auto no-scrollbar">
             <a href="{{ url_for('views.dashboard') }}"
-                class="flex items-center gap-3 p-3 rounded-xl transition-all {% if request.endpoint == 'views.dashboard' %} bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-200 {% else %} text-slate-500 hover:bg-slate-50 {% endif %}">
-                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                class="nav-link {% if request.endpoint == 'views.dashboard' %} active {% endif %}">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                 <span>Dashboard</span>
             </a>
             <a href="{{ url_for('views.student_attendance') }}"
-                class="flex items-center gap-3 p-3 rounded-xl transition-all {% if request.endpoint == 'views.student_attendance' %} bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-200 {% else %} text-slate-500 hover:bg-slate-50 {% endif %}">
-                <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
-                <span>Attendance</span>
+                class="nav-link {% if request.endpoint == 'views.student_attendance' %} active {% endif %}">
+                <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                <span>My Attendance</span>
             </a>
             <a href="{{ url_for('views.student_settings') }}"
-                class="flex items-center gap-3 p-3 rounded-xl transition-all {% if request.endpoint == 'views.student_settings' %} bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-200 {% else %} text-slate-500 hover:bg-slate-50 {% endif %}">
-                <i data-lucide="settings" class="w-5 h-5"></i>
-                <span>Settings</span>
+                class="nav-link {% if request.endpoint == 'views.student_settings' %} active {% endif %}">
+                <i data-lucide="user-cog" class="w-5 h-5"></i>
+                <span>Account Settings</span>
             </a>
         </nav>
 
-        <div class="p-4 border-t border-slate-100">
-            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-2xl">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+        <!-- ACCOUNT FOOTER (Moved from Navbar) -->
+        <div class="user-footer p-6 border-t border-white/10 bg-black/10">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-10 h-10 rounded-sm bg-gold flex items-center justify-center font-bold text-navy text-lg shadow-inner">
                     {{ current_user.username[0] | upper }}
                 </div>
-                <div class="user-info overflow-hidden">
-                    <p class="text-xs font-bold text-slate-800 truncate">{{ student.full_name if student else
-                        current_user.username }}</p>
-                    <p class="text-[10px] text-slate-400 font-medium">Student Account</p>
+                <div class="user-details overflow-hidden">
+                    <p class="text-[11px] font-bold text-white truncate uppercase tracking-wider">
+                        {{ student.full_name if student else current_user.username }}
+                    </p>
+                    <p class="text-[9px] text-gold/80 font-medium truncate">
+                        ID: {{ student.student_number if student else '000-000' }}
+                    </p>
                 </div>
+            </div>
+            
+            <div class="user-details flex flex-col gap-2">
+                <a href="{{ url_for('auth.logout') }}" class="flex items-center gap-3 text-[10px] font-bold text-red-400 hover:text-red-300 transition-colors uppercase tracking-widest">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    Sign Out
+                </a>
             </div>
         </div>
     </aside>
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 flex flex-col min-w-0">
-        <!-- HEADER -->
-        <header
-            class="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-40">
-            <div class="flex items-center gap-4">
-                <button class="md:hidden text-slate-600"
+        <!-- SIMPLIFIED HEADER -->
+        <header class="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-10 sticky top-0 z-40">
+            <div class="flex items-center gap-6">
+                <button class="md:hidden text-navy hover:text-gold transition-colors"
                     onclick="document.getElementById('sidebar').classList.toggle('open')">
-                    <i data-lucide="menu"></i>
+                    <i data-lucide="menu" class="w-7 h-7"></i>
                 </button>
-                <h2 class="font-bold text-slate-800 tracking-tight">{% block header_title %}Student Workspace{% endblock
-                    %}</h2>
+                <div>
+                    <h2 class="text-[12px] font-extrabold text-navy uppercase tracking-[0.2em]">
+                        {% block header_title %}Student Workspace{% endblock %}
+                    </h2>
+                </div>
             </div>
 
-            <div class="flex items-center gap-4">
-                <a href="{{ url_for('auth.logout') }}"
-                    class="flex items-center gap-2 text-sm font-bold text-red-500 hover:bg-red-50 px-4 py-2 rounded-lg transition">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Sign Out</span>
-                </a>
+            <div class="hidden sm:flex items-center gap-4">
+                <div class="px-3 py-1 bg-green-50 text-green-600 rounded-full flex items-center gap-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span class="text-[10px] font-bold uppercase tracking-tighter">System Live</span>
+                </div>
             </div>
         </header>
 
         <!-- FLASH MESSAGES -->
-        <div class="px-8 pt-6">
+        <div class="px-10 pt-8">
             {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-            {% for category, message in messages %}
-            <div
-                class="p-4 rounded-xl text-sm font-bold border {% if category == 'success' %} bg-emerald-50 text-emerald-700 border-emerald-100 {% else %} bg-red-50 text-red-700 border-red-100 {% endif %} flex items-center gap-2">
-                <i data-lucide="{% if category == 'success' %}check-circle{% else %}alert-circle{% endif %}"
-                    class="w-4 h-4"></i>
-                {{ message }}
+            <div class="space-y-4">
+                {% for category, message in messages %}
+                <div class="p-4 border-l-4 attendify-card flex items-center gap-4 animate-fadeIn
+                    {% if category == 'success' %} border-green-500 text-green-700 {% else %} border-gold text-navy {% endif %}">
+                    <i data-lucide="{% if category == 'success' %}check-circle{% else %}info{% endif %}"
+                        class="w-5 h-5"></i>
+                    <span class="text-[11px] font-bold uppercase tracking-widest">{{ message }}</span>
+                </div>
+                {% endfor %}
             </div>
-            {% endfor %}
             {% endif %}
             {% endwith %}
         </div>
 
         <!-- CONTENT BLOCK -->
-        <div class="p-8">
+        <div class="px-10 py-8">
             {% block content %}{% endblock %}
         </div>
     </main>
 
-    <script>lucide.createIcons();</script>
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Close sidebar on mobile when clicking outside
+        window.addEventListener('click', function(e) {
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth < 768 && sidebar.classList.contains('open') && !sidebar.contains(e.target) && !e.target.closest('button')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
 </body>
 
 </html>

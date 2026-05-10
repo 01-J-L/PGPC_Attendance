@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendify - Smart Student Attendance System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; color: #2a2a2a; scroll-behavior: smooth; }
+        .bg-navy { background-color: #002347; }
+        .bg-yellow { background-color: #fdc632; }
+        .text-yellow { color: #fdc632; }
+        .text-navy { color: #002347; }
+        .btn-navy { background-color: #002347; color: white; transition: all 0.3s ease; border: 1px solid #002347; }
+        .btn-navy:hover { background-color: #fdc632; border-color: #fdc632; color: white; }
+        .btn-yellow { background-color: #fdc632; color: white; transition: all 0.3s ease; border: 1px solid #fdc632; }
+        .btn-yellow:hover { background-color: #002347; border-color: #002347; }
+        .card-shadow { box-shadow: 0px 10px 30px 0px rgba(13, 10, 44, 0.05); }
+        .section-padding { padding: 120px 0; }
+        .nav-link:hover { color: #fdc632; }
+    </style>
+</head>
+<body class="bg-white">
+
+    <!-- HEADER -->
+    <header class="fixed w-full z-50 bg-white/95 backdrop-blur-sm shadow-sm">
+        <nav class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-navy flex items-center justify-center rounded-sm">
+                    <i class="fas fa-fingerprint text-yellow text-sm"></i>
+                </div>
+                <span class="text-2xl font-bold tracking-tight text-navy">attendify</span>
+            </div>
+            <ul class="hidden md:flex gap-10 text-[13px] font-semibold uppercase tracking-wider text-navy">
+                <li><a href="#" class="text-yellow">Home</a></li>
+                <li><a href="#" class="nav-link">Features</a></li>
+                <li><a href="#" class="nav-link">Manual</a></li>
+                <li><a href="#" class="nav-link">Support</a></li>
+                <li><a href="#" class="nav-link">Contact</a></li>
+                <li><a href="#"><i class="fa fa-search"></i></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="pt-40 pb-10 bg-[#f9f9ff]">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <h5 class="text-sm font-bold tracking-[0.25em] text-navy uppercase mb-5">Reliable Attendance Tracking for Institutions</h5>
+            <h1 class="text-4xl md:text-6xl font-bold text-navy mb-12 leading-tight">ONE STEP AHEAD IN SMART CAMPUS</h1>
+            <div class="flex justify-center gap-5 mb-20">
+                <button class="btn-navy px-10 py-3.5 text-[12px] font-bold uppercase rounded-sm tracking-widest">View Demo</button>
+                <button class="btn-yellow px-10 py-3.5 text-[12px] font-bold uppercase rounded-sm tracking-widest">Student Login</button>
+            </div>
+            <div class="relative max-w-5xl mx-auto">
+                <img src="https://images.unsplash.com/photo-1523240715630-999ec30ad456?auto=format&fit=crop&q=80&w=1400" alt="Students" class="rounded-lg shadow-2xl grayscale-[20%] hover:grayscale-0 transition duration-500">
+            </div>
+        </div>
+    </section>
+
+    <!-- AWESOME FEATURES -->
+    <section class="section-padding px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl font-bold text-navy mb-4">Awesome Features</h2>
+                <p class="text-gray-500 max-w-2xl mx-auto">Cutting-edge technology to ensure every student is accounted for with zero manual errors.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-12 bg-white card-shadow rounded-sm text-center hover:bg-navy group transition-all duration-300">
+                    <div class="text-navy group-hover:text-yellow text-5xl mb-8 transition-colors"><i class="fa fa-qrcode"></i></div>
+                    <h3 class="text-xl font-bold mb-5 group-hover:text-white transition-colors">QR Code Check-in</h3>
+                    <p class="text-gray-500 group-hover:text-gray-300 text-sm leading-relaxed transition-colors">Instant attendance marking using personalized dynamic QR codes for every lecture.</p>
+                </div>
+                <div class="p-12 bg-white card-shadow rounded-sm text-center hover:bg-navy group transition-all duration-300">
+                    <div class="text-navy group-hover:text-yellow text-5xl mb-8 transition-colors"><i class="fa fa-map-marker-alt"></i></div>
+                    <h3 class="text-xl font-bold mb-5 group-hover:text-white transition-colors">Geofencing System</h3>
+                    <p class="text-gray-500 group-hover:text-gray-300 text-sm leading-relaxed transition-colors">Ensure students are physically present in the classroom via location-based validation.</p>
+                </div>
+                <div class="p-12 bg-white card-shadow rounded-sm text-center hover:bg-navy group transition-all duration-300">
+                    <div class="text-navy group-hover:text-yellow text-5xl mb-8 transition-colors"><i class="fa fa-chart-line"></i></div>
+                    <h3 class="text-xl font-bold mb-5 group-hover:text-white transition-colors">Real-time Analytics</h3>
+                    <p class="text-gray-500 group-hover:text-gray-300 text-sm leading-relaxed transition-colors">Detailed reports for students and faculty to track attendance percentage and trends.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- POPULAR MODULES (Courses Section Replica) -->
+    <section class="section-padding bg-[#f9f9ff] px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl font-bold text-navy mb-4">Core System Modules</h2>
+                <p class="text-gray-500">Integrated tools designed for the modern educational environment.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Module 1 -->
+                <div class="bg-white rounded-sm overflow-hidden card-shadow group">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=600" class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute bottom-[-24px] right-8 bg-yellow text-white w-12 h-12 flex items-center justify-center rounded-full font-bold shadow-lg z-10">FREE</div>
+                    </div>
+                    <div class="p-10 pt-12">
+                        <span class="bg-navy text-white text-[10px] px-4 py-1.5 uppercase font-bold tracking-widest rounded-sm">Verification</span>
+                        <h4 class="text-xl font-bold mt-5 mb-4 hover:text-yellow cursor-pointer transition">Face ID Recognition</h4>
+                        <p class="text-gray-500 text-sm mb-8 leading-relaxed">Advanced biometric verification to prevent proxy attendance and ensure security.</p>
+                        <div class="flex items-center justify-between pt-6 border-t border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <img src="https://i.pravatar.cc/150?u=tech" class="w-9 h-9 rounded-full grayscale">
+                                <span class="text-[12px] font-semibold text-gray-600">Tech Support</span>
+                            </div>
+                            <div class="flex gap-4 text-[12px] text-gray-400">
+                                <span><i class="fa fa-users mr-1"></i> 1.2k</span>
+                                <span><i class="fa fa-star text-yellow mr-1"></i> 4.9</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Module 2 -->
+                <div class="bg-white rounded-sm overflow-hidden card-shadow group">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?auto=format&fit=crop&q=80&w=600" class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute bottom-[-24px] right-8 bg-yellow text-white w-12 h-12 flex items-center justify-center rounded-full font-bold shadow-lg z-10">PRO</div>
+                    </div>
+                    <div class="p-10 pt-12">
+                        <span class="bg-navy text-white text-[10px] px-4 py-1.5 uppercase font-bold tracking-widest rounded-sm">Reporting</span>
+                        <h4 class="text-xl font-bold mt-5 mb-4 hover:text-yellow cursor-pointer transition">Automated Grade Link</h4>
+                        <p class="text-gray-500 text-sm mb-8 leading-relaxed">Automatically calculate attendance-based marks and sync directly with portals.</p>
+                        <div class="flex items-center justify-between pt-6 border-t border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <img src="https://i.pravatar.cc/150?u=admin" class="w-9 h-9 rounded-full grayscale">
+                                <span class="text-[12px] font-semibold text-gray-600">Admin Panel</span>
+                            </div>
+                            <div class="flex gap-4 text-[12px] text-gray-400">
+                                <span><i class="fa fa-users mr-1"></i> 850</span>
+                                <span><i class="fa fa-star text-yellow mr-1"></i> 4.8</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Module 3 -->
+                <div class="bg-white rounded-sm overflow-hidden card-shadow group">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&q=80&w=600" class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute bottom-[-24px] right-8 bg-yellow text-white w-12 h-12 flex items-center justify-center rounded-full font-bold shadow-lg z-10">LITE</div>
+                    </div>
+                    <div class="p-10 pt-12">
+                        <span class="bg-navy text-white text-[10px] px-4 py-1.5 uppercase font-bold tracking-widest rounded-sm">Mobile</span>
+                        <h4 class="text-xl font-bold mt-5 mb-4 hover:text-yellow cursor-pointer transition">Student Mobile App</h4>
+                        <p class="text-gray-500 text-sm mb-8 leading-relaxed">Cross-platform mobile application for students to track their status on the go.</p>
+                        <div class="flex items-center justify-between pt-6 border-t border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <img src="https://i.pravatar.cc/150?u=mobile" class="w-9 h-9 rounded-full grayscale">
+                                <span class="text-[12px] font-semibold text-gray-600">Dev Team</span>
+                            </div>
+                            <div class="flex gap-4 text-[12px] text-gray-400">
+                                <span><i class="fa fa-users mr-1"></i> 4k+</span>
+                                <span><i class="fa fa-star text-yellow mr-1"></i> 5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REGISTER/JOIN SECTION -->
+    <section class="bg-navy section-padding px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-20">
+            <div class="md:w-1/2 text-white">
+                <h2 class="text-5xl font-bold mb-8">Register Your Institution</h2>
+                <p class="text-gray-400 text-lg mb-12 leading-relaxed">Transition your campus to a fully automated system in less than 48 hours. Experience the future of student management today.</p>
+                <div class="flex gap-4">
+                    <div class="bg-white/5 border border-white/10 p-6 rounded-sm text-center w-24">
+                        <span class="block text-3xl font-bold">150</span> <span class="text-[10px] uppercase tracking-wider text-gray-500">Schools</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 p-6 rounded-sm text-center w-24">
+                        <span class="block text-3xl font-bold">23</span> <span class="text-[10px] uppercase tracking-wider text-gray-500">Cities</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 p-6 rounded-sm text-center w-24">
+                        <span class="block text-3xl font-bold">47</span> <span class="text-[10px] uppercase tracking-wider text-gray-500">Mins</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 p-6 rounded-sm text-center w-24">
+                        <span class="block text-3xl font-bold">59</span> <span class="text-[10px] uppercase tracking-wider text-gray-500">Secs</span>
+                    </div>
+                </div>
+            </div>
+            <div class="md:w-1/2 bg-white p-12 rounded-sm shadow-2xl w-full">
+                <h4 class="text-center font-bold text-xl text-navy mb-2">Request Setup</h4>
+                <p class="text-center text-gray-400 text-[10px] mb-10 uppercase tracking-[0.2em]">Ready to optimize your campus?</p>
+                <form class="space-y-8">
+                    <input type="text" placeholder="Institution Name" class="w-full border-b border-gray-200 py-3 outline-none focus:border-yellow transition text-sm">
+                    <input type="tel" placeholder="Contact Person Number" class="w-full border-b border-gray-200 py-3 outline-none focus:border-yellow transition text-sm">
+                    <input type="email" placeholder="Official Email Address" class="w-full border-b border-gray-200 py-3 outline-none focus:border-yellow transition text-sm">
+                    <button class="w-full btn-yellow py-4 text-xs font-bold uppercase tracking-widest mt-6">Submit Application</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRAINERS SECTION -->
+    <section class="section-padding px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl font-bold text-navy mb-4">Our System Experts</h2>
+                <p class="text-gray-500">Dedicated support team to help your students and faculty.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Expert 1 -->
+                <div class="text-center bg-white card-shadow p-8 rounded-sm hover:-translate-y-2 transition-transform">
+                    <img src="https://i.pravatar.cc/300?u=1" class="w-32 h-32 rounded-full mx-auto mb-6 object-cover grayscale hover:grayscale-0 transition">
+                    <h5 class="text-lg font-bold text-navy">Milael Wilson</h5>
+                    <p class="text-xs text-yellow font-bold uppercase tracking-widest mt-1 mb-4">Lead Developer</p>
+                    <p class="text-gray-400 text-xs italic leading-relaxed">"Security and efficiency are our top priorities."</p>
+                </div>
+                <!-- Expert 2 -->
+                <div class="text-center bg-white card-shadow p-8 rounded-sm hover:-translate-y-2 transition-transform">
+                    <img src="https://i.pravatar.cc/300?u=2" class="w-32 h-32 rounded-full mx-auto mb-6 object-cover grayscale hover:grayscale-0 transition">
+                    <h5 class="text-lg font-bold text-navy">David Cameron</h5>
+                    <p class="text-xs text-yellow font-bold uppercase tracking-widest mt-1 mb-4">UX Architect</p>
+                    <p class="text-gray-400 text-xs italic leading-relaxed">"Designing apps that students actually love using."</p>
+                </div>
+                <!-- Expert 3 -->
+                <div class="text-center bg-white card-shadow p-8 rounded-sm hover:-translate-y-2 transition-transform">
+                    <img src="https://i.pravatar.cc/300?u=3" class="w-32 h-32 rounded-full mx-auto mb-6 object-cover grayscale hover:grayscale-0 transition">
+                    <h5 class="text-lg font-bold text-navy">Jace Redford</h5>
+                    <p class="text-xs text-yellow font-bold uppercase tracking-widest mt-1 mb-4">Cloud Support</p>
+                    <p class="text-gray-400 text-xs italic leading-relaxed">"Ensuring 99.9% uptime for every class session."</p>
+                </div>
+                <!-- Expert 4 -->
+                <div class="text-center bg-white card-shadow p-8 rounded-sm hover:-translate-y-2 transition-transform">
+                    <img src="https://i.pravatar.cc/300?u=4" class="w-32 h-32 rounded-full mx-auto mb-6 object-cover grayscale hover:grayscale-0 transition">
+                    <h5 class="text-lg font-bold text-navy">Nathan Plastow</h5>
+                    <p class="text-xs text-yellow font-bold uppercase tracking-widest mt-1 mb-4">Onboarding</p>
+                    <p class="text-gray-400 text-xs italic leading-relaxed">"Helping schools transition seamlessly."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- UPCOMING EVENTS (Latest Updates Section Replica) -->
+    <section class="bg-navy section-padding px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20 text-white">
+                <h2 class="text-4xl font-bold mb-4">Latest System Updates</h2>
+                <p class="text-gray-400">See what's new in the Attendify ecosystem.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="bg-white/5 p-4 rounded-sm flex flex-col md:flex-row gap-8 items-center border border-white/10 group hover:border-yellow transition duration-500">
+                    <div class="w-full md:w-1/2 overflow-hidden h-64">
+                        <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                    <div class="w-full md:w-1/2 pr-6">
+                        <div class="flex gap-4 mb-4">
+                            <div class="bg-yellow text-white p-2 text-center min-w-[50px] rounded-sm">
+                                <span class="block text-xl font-bold leading-none">15</span>
+                                <span class="text-[10px] uppercase">Jun</span>
+                            </div>
+                            <div class="text-gray-400 text-xs uppercase tracking-widest">
+                                <span><i class="fa fa-map-marker-alt text-yellow mr-1"></i> Global Update</span><br>
+                                <span><i class="fa fa-clock text-yellow mr-1"></i> 10:00 AM</span>
+                            </div>
+                        </div>
+                        <h4 class="text-white font-bold text-lg mb-4">New Offline Mode for Remote Campus Marking</h4>
+                        <button class="btn-yellow px-6 py-2 text-[10px] font-bold uppercase tracking-widest">Learn More</button>
+                    </div>
+                </div>
+                <div class="bg-white/5 p-4 rounded-sm flex flex-col md:flex-row gap-8 items-center border border-white/10 group hover:border-yellow transition duration-500">
+                    <div class="w-full md:w-1/2 overflow-hidden h-64">
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    </div>
+                    <div class="w-full md:w-1/2 pr-6">
+                        <div class="flex gap-4 mb-4">
+                            <div class="bg-yellow text-white p-2 text-center min-w-[50px] rounded-sm">
+                                <span class="block text-xl font-bold leading-none">28</span>
+                                <span class="text-[10px] uppercase">Jul</span>
+                            </div>
+                            <div class="text-gray-400 text-xs uppercase tracking-widest">
+                                <span><i class="fa fa-map-marker-alt text-yellow mr-1"></i> New Feature</span><br>
+                                <span><i class="fa fa-clock text-yellow mr-1"></i> 02:30 PM</span>
+                            </div>
+                        </div>
+                        <h4 class="text-white font-bold text-lg mb-4">Parent Notification System Integration Beta</h4>
+                        <button class="btn-yellow px-6 py-2 text-[10px] font-bold uppercase tracking-widest">Learn More</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS (Client say about me replica) -->
+    <section class="section-padding px-6 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl font-bold text-navy mb-4">Feedback From Students</h2>
+                <p class="text-gray-500">Real stories from campuses using Attendify daily.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <div class="bg-white card-shadow p-10 flex gap-8 items-center rounded-sm border-l-4 border-yellow">
+                    <img src="https://i.pravatar.cc/150?u=stud1" class="w-20 h-20 rounded-full grayscale">
+                    <div>
+                        <h5 class="font-bold text-navy text-lg">Elite Martin</h5>
+                        <p class="text-gray-400 text-[11px] leading-relaxed mt-2 italic">"Marking attendance with a QR code saved so much time in our 300-student lecture hall. No more passing sheets!"</p>
+                    </div>
+                </div>
+                <div class="bg-white card-shadow p-10 flex gap-8 items-center rounded-sm border-l-4 border-yellow">
+                    <img src="https://i.pravatar.cc/150?u=stud2" class="w-20 h-20 rounded-full grayscale">
+                    <div>
+                        <h5 class="font-bold text-navy text-lg">Davil Seaden</h5>
+                        <p class="text-gray-400 text-[11px] leading-relaxed mt-2 italic">"I love being able to check my attendance percentage instantly. It helps me stay on track with my requirements."</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-center mt-12 gap-2">
+                <div class="w-2 h-2 bg-yellow rounded-full"></div>
+                <div class="w-2 h-2 bg-gray-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-gray-200 rounded-full"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#001730] pt-24 pb-12 text-white px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-20 border-b border-white/5 pb-20">
+            <div>
+                <h4 class="text-lg font-bold mb-10 tracking-wider">Top Modules</h4>
+                <ul class="text-gray-500 text-[13px] space-y-5">
+                    <li><a href="#" class="hover:text-yellow transition">QR Code Tracking</a></li>
+                    <li><a href="#" class="hover:text-yellow transition">Faculty Dashboard</a></li>
+                    <li><a href="#" class="hover:text-yellow transition">Parent Alerts</a></li>
+                    <li><a href="#" class="hover:text-yellow transition">Report Generation</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-lg font-bold mb-10 tracking-wider">Quick Links</h4>
+                <ul class="text-gray-500 text-[13px] space-y-5">
+                    <li><a href="#" class="hover:text-yellow transition">System Manual</a></li>
+                    <li><a href="#" class="hover:text-yellow transition">Privacy Policy</a></li>
+                    <li><a href="#" class="hover:text-yellow transition">API Documentation</a></li>
+                    <li><a href="#" class="hover:text-yellow transition">Support Ticket</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-lg font-bold mb-10 tracking-wider">Features</h4>
+                <ul class="text-gray-500 text-[13px] space-y-5">
+                    <li><a href="#" class="hover:text-yellow transition">Geo-location</a></li>
+                    <li><a href="#" class="hover:text-yellow transition">Biometrics</a></li>
+                    <li><a href="#" class="hover:text-yellow transition">Bulk Upload</a></li>
+                    <li><a href="#" class="hover:text-yellow transition">Security Protocols</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-lg font-bold mb-10 tracking-wider">Newsletter</h4>
+                <p class="text-gray-500 text-[13px] mb-8">Stay updated with our latest security patches and features.</p>
+                <div class="flex">
+                    <input type="email" placeholder="Your Email" class="bg-white/5 border-none px-5 py-3 text-[13px] w-full outline-none focus:bg-white/10 transition">
+                    <button class="bg-yellow px-6 text-[11px] font-bold uppercase tracking-widest text-white hover:bg-white hover:text-navy transition duration-300">Join</button>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <p class="text-gray-500 text-[12px] tracking-wide">Copyright ©2025 All rights reserved | This attendance system is powered by <span class="text-yellow">Attendify</span></p>
+            <div class="flex gap-4 text-gray-500">
+                <a href="#" class="w-10 h-10 bg-white/5 flex items-center justify-center rounded-sm hover:bg-yellow hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="w-10 h-10 bg-white/5 flex items-center justify-center rounded-sm hover:bg-yellow hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="w-10 h-10 bg-white/5 flex items-center justify-center rounded-sm hover:bg-yellow hover:text-white transition"><i class="fab fa-dribbble"></i></a>
+                <a href="#" class="w-10 h-10 bg-white/5 flex items-center justify-center rounded-sm hover:bg-yellow hover:text-white transition"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
