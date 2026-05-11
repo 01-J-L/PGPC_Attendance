@@ -11,15 +11,21 @@
 
 <!-- SEARCH & FILTER SECTION -->
 <div class="card p-6 mb-8 bg-white">
-    <form method="GET" action="{{ url_for('views.manage_students') }}" class="flex flex-col md:flex-row gap-4">
-        <div class="flex-1 relative">
-            <input type="text" name="search" value="{{ search }}" placeholder="Search by name or ID number..." 
-                   class="w-full pl-4 pr-4 py-3 bg-shop-bg border-none text-sm placeholder:text-gray-400 focus:ring-1 focus:ring-blue-600 transition-all">
-        </div>
-        <button type="submit" class="bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest px-8 py-3 hover:bg-black transition-all active:scale-95">
-            Filter Records
-        </button>
-    </form>
+    <form method="GET" action="{{ url_for('views.manage_students') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <input type="text" name="search" placeholder="Search..." class="p-2 border rounded-lg" value="{{ search }}">
+    
+    <select name="course" class="p-2 border rounded-lg">
+        <option value="">All Courses</option>
+        {% for c in courses %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select>
+
+    <select name="year" class="p-2 border rounded-lg">
+        <option value="">All Year Levels</option>
+        {% for y in years %}<option value="{{ y.id }}">{{ y.name }}</option>{% endfor %}
+    </select>
+
+    <button type="submit" class="bg-blue-600 text-white p-2 rounded-lg font-bold">Filter</button>
+</form>
 </div>
 
 <!-- REGISTRY TABLE -->

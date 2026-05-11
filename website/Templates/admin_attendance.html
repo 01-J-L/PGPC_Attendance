@@ -126,8 +126,8 @@
                 <div id="map"></div>
             </div>
 
-            <form id="sessionForm" method="POST" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-3">
+            <form id="sessionForm" method="POST" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="lg:col-span-4">
                     <label class="text-[10px] font-bold text-shop-grey uppercase tracking-widest mb-2 block">Session Name</label>
                     <input type="text" id="form_session_name" name="session_name" placeholder="Enter Subject or Class Name" class="w-full p-3 text-sm focus:border-blue-600" required>
                 </div>
@@ -141,6 +141,10 @@
                     <input type="time" id="form_end_time" name="end_time" class="w-full p-3 text-sm" required>
                 </div>
                 <div>
+                    <label class="text-[10px] font-bold text-shop-grey uppercase tracking-widest mb-2 block">Grace Period (Mins)</label>
+                    <input type="number" id="form_grace_period" name="grace_period" value="15" min="0" class="w-full p-3 text-sm" required>
+                </div>
+                <div>
                     <label class="text-[10px] font-bold text-shop-grey uppercase tracking-widest mb-2 block">Distance (Meters)</label>
                     <input type="number" id="radius_input" name="radius" value="100" min="10" oninput="updateCircleRadius()" class="w-full p-3 text-sm" required>
                 </div>
@@ -150,7 +154,7 @@
                     <input type="text" id="lng_input" name="longitude" required>
                 </div>
 
-                <div class="lg:col-span-3 pt-4">
+                <div class="lg:col-span-4 pt-4">
                     <button type="submit" id="submitBtn" class="w-full bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest py-4 hover:bg-black transition-all active:scale-95">
                         Save Session
                     </button>
@@ -232,6 +236,7 @@
         document.getElementById('form_start_time').value = data.start;
         document.getElementById('form_end_time').value = data.end;
         document.getElementById('radius_input').value = data.radius;
+        document.getElementById('form_grace_period').value = data.grace || 15;
         
         toggleModal(true);
         setTimeout(() => {

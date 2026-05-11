@@ -21,11 +21,15 @@ def send_otp_email(email, otp_code):
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        username = request.form.get('username')
+        # Get 'login_id' instead of 'username'
+        login_id = request.form.get('login_id') 
         password = request.form.get('password')
         device_id = request.form.get('device_id')
 
-        user = User.query.filter_by(username=username).first()
+        # Check if the user exists by matching either Username OR Email
+        user = User.query.filter_by(username=login_id).first()
+        if not user:
+            user = User.query.filter_by(email=login_id).first()
         
         if user and check_password_hash(user.password_hash, password):
             # 1. Check if the user has verified their email

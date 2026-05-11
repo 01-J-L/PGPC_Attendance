@@ -32,7 +32,8 @@
     body {
       font-family: 'Poppins', sans-serif;
       background-color: #f9f9ff;
-      overflow: hidden; /* Prevent body scroll */
+      overflow: hidden;
+      /* Prevent body scroll */
     }
 
     .login-bg {
@@ -89,20 +90,20 @@
 <body class="h-screen flex items-center justify-center p-4">
 
   <main class="w-full max-w-5xl bg-white rounded-sm overflow-hidden grid grid-cols-1 md:grid-cols-2 card-shadow">
-    
+
     <!-- Left Side: PGPC Branding Image -->
     <div class="hidden md:block login-bg relative min-h-[500px]">
-        <div class="absolute inset-0 flex items-end p-10">
-            <div class="text-white">
-                <h1 class="text-3xl font-bold uppercase tracking-tighter">Padre Garcia</h1>
-                <p class="text-accent font-medium tracking-[0.3em] text-sm uppercase">Polytechnic College</p>
-            </div>
+      <div class="absolute inset-0 flex items-end p-10">
+        <div class="text-white">
+          <h1 class="text-3xl font-bold uppercase tracking-tighter">Padre Garcia</h1>
+          <p class="text-accent font-medium tracking-[0.3em] text-sm uppercase">Polytechnic College</p>
         </div>
+      </div>
     </div>
 
     <!-- Right Side: Login Form -->
     <div class="p-8 md:px-12 md:py-10 flex flex-col justify-center">
-      
+
       <!-- Header Section -->
       <div class="mb-6 text-center">
         <div class="inline-flex items-center justify-center w-12 h-12 bg-primary text-accent rounded-sm mb-4">
@@ -121,7 +122,8 @@
         <div class="flex items-center gap-2 p-3 rounded-sm text-[11px] font-semibold
           {% if category == 'error' %} bg-red-50 text-red-600 border-l-4 border-red-500
           {% else %} bg-green-50 text-green-600 border-l-4 border-emerald-500 {% endif %}">
-          <i data-lucide="{% if category == 'error' %}alert-circle{% else %}check-circle{% endif %}" class="w-3.5 h-3.5"></i>
+          <i data-lucide="{% if category == 'error' %}alert-circle{% else %}check-circle{% endif %}"
+            class="w-3.5 h-3.5"></i>
           {{ message }}
         </div>
         {% endfor %}
@@ -137,9 +139,8 @@
         <div class="space-y-1 relative">
           <label>Username or Email</label>
           <div class="relative">
-            <input type="text" name="email" required
-              class="w-full edustage-input text-primary placeholder-gray-300"
-              placeholder="Enter your ID or Email">
+            <input type="text" name="login_id" required class="w-full edustage-input text-primary placeholder-gray-300"
+              placeholder="Enter your Username or Email">
             <div class="absolute right-0 bottom-2 text-gray-300">
               <i data-lucide="user" class="w-4 h-4"></i>
             </div>
@@ -150,12 +151,12 @@
         <div class="space-y-1 relative">
           <div class="flex justify-between items-end">
             <label>Password</label>
-            <a href="/forgot_password" class="text-[8px] font-bold text-primary hover:text-accent uppercase tracking-wider">Forgot?</a>
+            <a href="/forgot_password"
+              class="text-[8px] font-bold text-primary hover:text-accent uppercase tracking-wider">Forgot?</a>
           </div>
           <div class="relative">
             <input type="password" name="password" id="passwordInput" required
-              class="w-full edustage-input text-primary placeholder-gray-300"
-              placeholder="••••••••">
+              class="w-full edustage-input text-primary placeholder-gray-300" placeholder="••••••••">
             <!-- Toggle Visibility -->
             <button type="button" onclick="togglePassword()"
               class="absolute right-0 bottom-2 text-gray-300 hover:text-primary transition-colors">
@@ -168,7 +169,9 @@
         <div class="space-y-4 pt-2">
           <div class="flex items-center gap-2">
             <input type="checkbox" name="remember" id="remember" class="w-3 h-3 accent-primary cursor-pointer">
-            <label for="remember" class="text-[10px] font-bold text-gray-400 uppercase tracking-wider cursor-pointer normal-case">Remember Device</label>
+            <label for="remember"
+              class="text-[10px] font-bold text-gray-400 uppercase tracking-wider cursor-pointer normal-case">Remember
+              Device</label>
           </div>
 
           <button type="submit" id="submitBtn"
@@ -182,7 +185,7 @@
       <!-- Footer Links -->
       <div class="mt-6 pt-4 border-t border-gray-50 text-center space-y-1.5">
         <p class="text-[11px] text-gray-500 uppercase tracking-wide">
-          Be a PGPCIAN? 
+          Be a PGPCIAN?
           <a href="/register" class="text-accent font-bold hover:text-primary transition ml-1">
             Register here
           </a>
@@ -213,10 +216,11 @@
     }
 
     function getDeviceId() {
-      let deviceId = localStorage.getItem('pgpc_device_uuid');
+      // MUST MATCH THE KEY USED IN REGISTER.HTML
+      let deviceId = localStorage.getItem('mca_device_uuid');
       if (!deviceId) {
-        deviceId = 'PGPC-' + Math.random().toString(36).substr(2, 9).toUpperCase();
-        localStorage.setItem('pgpc_device_uuid', deviceId);
+        deviceId = 'MCA-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        localStorage.setItem('mca_device_uuid', deviceId);
       }
       return deviceId;
     }

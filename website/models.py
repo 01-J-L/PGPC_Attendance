@@ -57,6 +57,7 @@ class AttendanceSession(db.Model):
     date = db.Column(db.Date, default=datetime.utcnow().date())
     start_time = db.Column(db.Time, nullable=False)
     end_time = db.Column(db.Time, nullable=False)
+    grace_period = db.Column(db.Integer, default=15)
     latitude = db.Column(db.Float)
     longitude = db.Column(db.Float)
     radius = db.Column(db.Integer, default=100)
